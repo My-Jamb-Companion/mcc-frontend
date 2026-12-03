@@ -10,6 +10,10 @@ describe("pointsHeadline", () => {
   it("says what was earned", () => expect(pointsHeadline(g({points_earned: 10}), 80)).toEqual({text: "+10 points", earned: true}));
   it("tells a low score how to earn points", () => expect(pointsHeadline(g(), 30).text).toBe("Score 50% or more to earn points."));
   it("explains the daily limit", () => expect(pointsHeadline(g({daily_cap_reached: true}), 90).text).toMatch(/today's points limit/));
+  it("tells a QA tester that points are switched off, whatever the score", () => {
+    expect(pointsHeadline(g({earns_points: false}), 90).text).toBe("Test account: points, goals and streaks are switched off.");
+    expect(pointsHeadline(g({earns_points: false}), 20).text).toMatch(/Test account/);
+  });
   it("explains a repeat of the same questions", () => expect(pointsHeadline(g(), 90).text).toMatch(/already earned them for these questions today/));
 });
 

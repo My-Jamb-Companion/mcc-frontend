@@ -211,7 +211,9 @@ export function Brainy({ data, blockId }: { data: FieldData; blockId: string }) 
               })}
             </div>
           )}
-          <div ref={stage} style={{ position: compact ? "relative" : "sticky", top: 96, display: "flex", flexDirection: "column", alignItems: "center", gap: 18, minWidth: 0 }}>
+          {/* `top` only applies to the sticky (wide) layout: on a relatively positioned column it would shift the column
+              down over the button that follows. */}
+          <div ref={stage} style={{ position: compact ? "relative" : "sticky", top: compact ? undefined : 96, display: "flex", flexDirection: "column", alignItems: "center", gap: 18, minWidth: 0 }}>
             {compact && (
               <div role="tablist" aria-label="Brainy features" style={{ display: "flex", gap: 6, flexWrap: "wrap", justifyContent: "center" }}>
                 {panels.map((p, k) => (
