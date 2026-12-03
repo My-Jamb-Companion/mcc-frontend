@@ -3,6 +3,8 @@ import type {ApiGamificationUpdate, ApiProgressUpdate} from "../services/rewards
 /** One line saying what a quiz or test earned, or why it earned nothing. */
 export function pointsHeadline(g: ApiGamificationUpdate, scorePercent: number): {text: string; earned: boolean} {
   if (g.points_earned > 0) return {text: `+${g.points_earned} points`, earned: true};
+  // A QA tester earns nothing by design: say so, rather than blame the score or a daily limit.
+  if (g.earns_points === false) return {text: "Test account: points, goals and streaks are switched off.", earned: false};
   if (scorePercent < 50) return {text: "Score 50% or more to earn points.", earned: false};
   if (g.daily_cap_reached) return {text: "You've reached today's points limit. Come back tomorrow for more.", earned: false};
   return {text: "No new points: you've already earned them for these questions today.", earned: false};

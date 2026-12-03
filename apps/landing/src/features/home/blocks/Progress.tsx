@@ -130,7 +130,9 @@ export function Progress({ data, blockId }: { data: FieldData; blockId: string }
           {str(data, "body") && <p style={{ margin: 0, fontSize: "clamp(16px,1.5cqw,18px)", lineHeight: 1.6, color: "#4A4A4A", maxWidth: 560, textWrap: "pretty" }}>{str(data, "body")}</p>}
         </div>
         <div style={{ display: "grid", gridTemplateColumns: compact ? "minmax(0,1fr)" : "minmax(0,1fr) minmax(0,1fr)", gap: "clamp(32px,5cqw,80px)", alignItems: "start" }}>
-          <div ref={stage} style={{ position: compact ? "relative" : "sticky", top: 96, display: "flex", flexDirection: "column", alignItems: "center", gap: 18, minWidth: 0 }}>
+          {/* `top` only applies to the sticky (wide) layout: on a relatively positioned column it would shift the column
+              down over the button that follows. */}
+          <div ref={stage} style={{ position: compact ? "relative" : "sticky", top: compact ? undefined : 96, display: "flex", flexDirection: "column", alignItems: "center", gap: 18, minWidth: 0 }}>
             {compact && (
               <div role="tablist" aria-label="Progress features" style={{ display: "flex", gap: 6, flexWrap: "wrap", justifyContent: "center" }}>
                 {panels.map((p, k) => (

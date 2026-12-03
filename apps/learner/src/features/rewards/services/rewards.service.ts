@@ -79,6 +79,8 @@ export interface ApiGamificationMe {
 /** What an action (a finished quiz, a lesson, a course) just did for the student. */
 export interface ApiGamificationUpdate {
   points_earned: number;
+  /** False for a QA tester account, which earns no points and has no goals or streaks. Missing from older servers. */
+  earns_points?: boolean;
   /** The day's limit on quiz points is used up. */
   daily_cap_reached: boolean;
   daily_goal: {earned: number; target: number; status: string; just_achieved: boolean} | null;
