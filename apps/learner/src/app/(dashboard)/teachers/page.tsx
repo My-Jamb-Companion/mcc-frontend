@@ -1,5 +1,5 @@
-import {TeacherDirectory} from "@mcc/features";
 import {RoleLayout} from "@/src/components/RoleLayout";
+import Teachers from "@/src/features/teachers/Teachers";
 
 export const metadata = {
   title: "Teachers",
@@ -8,9 +8,7 @@ export const metadata = {
 export default function TeachersPage() {
   return (
     <RoleLayout allowedRoles={["student"]}>
-      <div className="px-4 py-6 sm:px-6">
-        <TeacherDirectory />
-      </div>
+      <Teachers />
     </RoleLayout>
   );
 }
