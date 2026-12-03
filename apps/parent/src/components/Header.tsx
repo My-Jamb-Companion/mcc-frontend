@@ -8,6 +8,7 @@ import { useThemeStore } from "@mcc/store";
 
 const LINKS = [
   { href: "/children", label: "My children" },
+  { href: "/teachers", label: "Teachers" },
   { href: "/payments", label: "Payments" },
   { href: "/notifications", label: "Notifications" },
   { href: "/account", label: "Account" },

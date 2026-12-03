@@ -20,6 +20,11 @@ export const sideBarLinks = [
     label: "learnings",
   },
   {
+    link: "/teachers",
+    icon: "ri:user-star-line",
+    label: "teachers",
+  },
+  {
     link: "/rewards",
     icon: "ri:vip-diamond-line",
     label: "rewards",
