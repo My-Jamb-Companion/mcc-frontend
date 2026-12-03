@@ -126,7 +126,12 @@ export const ChildDetail = () => {
                   Teachers
                 </h2>
                 {child.program_teachers.length === 0 ? (
-                  <p className="text-sm text-muted">No teacher assigned yet.</p>
+                  <p className="text-sm text-muted">
+                    No teacher assigned yet.{" "}
+                    <Link href={`/teachers?child=${child.child_id}`} className="font-medium text-primary hover:underline">
+                      Choose a teacher
+                    </Link>
+                  </p>
                 ) : (
                   <ul className="space-y-2">
                     {child.program_teachers.map((teacher) => (

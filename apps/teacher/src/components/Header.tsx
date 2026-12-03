@@ -9,6 +9,7 @@ import { useThemeStore } from "@mcc/store";
 const LINKS = [
   { href: "/onboarding", label: "Onboarding" },
   { href: "/dashboard", label: "Sessions" },
+  { href: "/profile", label: "Public profile" },
   { href: "/availability", label: "Availability" },
   { href: "/messages", label: "Messages" },
   { href: "/community", label: "Community" },
@@ -32,8 +33,8 @@ export const Header = () => {
 
   return (
     <header className="border-b border-muted/20 px-6 py-3 flex items-center justify-between">
-      <div className="flex items-center gap-8">
-        <span className="flex items-center gap-2">
+      <div className="flex min-w-0 items-center gap-8">
+        <span className="flex shrink-0 items-center gap-2">
           <BrandLogo height={26} />
           <span className="text-sm font-semibold text-muted">Teacher</span>
         </span>
@@ -42,7 +43,7 @@ export const Header = () => {
             <Link
               key={link.href}
               href={link.href}
-              className={`text-sm transition-colors ${
+              className={`whitespace-nowrap text-sm transition-colors ${
                 pathname.startsWith(link.href)
                   ? "text-primary font-medium"
                   : "text-muted hover:text-primary"

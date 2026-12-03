@@ -37,6 +37,13 @@
 .dark {
   --background: #0a0a0a;
   --foreground: #ededed;
+  /* The light values of these are dark greys and a deep purple, which vanish on the dark background. */
+  --subtle: #b6b6c0;
+  --muted: #8d8d99;
+  --hint: rgba(228, 228, 231, 0.35);
+  --primary: #8b5dff;
+  /* Native date pickers, dropdowns and scrollbars draw themselves dark. */
+  color-scheme: dark;
 }
 
 @layer utilities {

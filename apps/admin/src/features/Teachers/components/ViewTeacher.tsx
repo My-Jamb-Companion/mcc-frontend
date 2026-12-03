@@ -6,6 +6,7 @@ import {extractApiError} from "@mcc/api";
 import {FormInputs} from "@mcc/features";
 import {Teacher} from "../types/types";
 import TeacherAvatar from "./TeacherAvatar";
+import {DirectorySettings} from "./DirectorySettings";
 import {useTeacherDetail, useUpdateTeacherProfile} from "../hooks/useAdminTeachers";
 import {uploadTeacherAvatar} from "../services/media.service";
 import {useMyAccess} from "@/src/features/admin-access/hooks/useAdminAccess";
@@ -246,6 +247,8 @@ export default function ViewTeacher({
                   />
 
                   <Programs programs={detail?.programs} isLoading={isLoadingDetail} />
+
+                  <DirectorySettings teacherId={teacher.id} />
 
                   <LearningInformation detail={detail} isLoading={isLoadingDetail} />
 
