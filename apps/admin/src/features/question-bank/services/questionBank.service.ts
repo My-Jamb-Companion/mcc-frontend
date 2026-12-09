@@ -106,14 +106,16 @@ export const parseQuestionFile = async (file: File): Promise<ParseResult> => {
 
 export type TemplateKind = "general" | "practice" | "exercise" | "mock";
 
+export type TemplateSubject = "general" | "maths" | "physics";
+
 /**
  * The upload template. Endpoint: GET /admin/question-bank/template?format=xlsx|csv&kind=...&subject=...
- * `kind` picks the columns for one kind of set; `subject: "maths"` (with a kind) adds maths examples and a guide.
+ * `kind` picks the columns for one kind of set; `subject: "maths"` or `"physics"` (with a kind) adds worked examples and a guide for that subject.
  */
 export const downloadQuestionTemplate = async (
   format: "xlsx" | "csv",
   kind: TemplateKind = "general",
-  subject: "general" | "maths" = "general",
+  subject: TemplateSubject = "general",
 ): Promise<Blob> => {
   const res = await apiClient.get<Blob>("/admin/question-bank/template", {
     params: {format, kind, subject},
