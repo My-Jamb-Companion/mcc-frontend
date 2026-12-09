@@ -12,7 +12,7 @@ import {
 } from "@/src/features/question-editor/bank";
 import type {CreatPracticeQuestionType} from "@/src/features/question-editor/types";
 import {useParseQuestionFile, useSaveSetToBank} from "../hooks/useQuestionBank";
-import {downloadQuestionTemplate, getApiErrorMessage, type TemplateKind} from "../services/questionBank.service";
+import {downloadQuestionTemplate, getApiErrorMessage, type TemplateKind, type TemplateSubject} from "../services/questionBank.service";
 
 export type UploadTarget =
   /** Into a Practice / Exercise / Quiz / Test set; `withResponses` is true for Practice. */
@@ -82,9 +82,9 @@ export default function UploadQuestionsModal({
   // response columns, an exercise's neither; the Question Bank takes them all.
   const kind: TemplateKind = inBank ? "general" : withPassages ? "mock" : withResponses ? "practice" : "exercise";
 
-  async function template(format: "xlsx" | "csv", subject: "general" | "maths" = "general") {
+  async function template(format: "xlsx" | "csv", subject: TemplateSubject = "general") {
     try {
-      const prefix = inBank ? "question" : `${subject === "maths" ? "maths-" : ""}${kind}`;
+      const prefix = inBank ? "question" : `${subject === "general" ? "" : `${subject}-`}${kind}`;
       downloadBlob(await downloadQuestionTemplate(format, kind, subject), `${prefix}-template.${format}`);
     } catch (error) {
       showError(getApiErrorMessage(error, "Couldn't download the template. Please try again."));
@@ -148,8 +148,18 @@ export default function UploadQuestionsModal({
                 Maths template (Excel)
               </button>
             )}
+            {!inBank && (
+              <button type="button" onClick={() => template("xlsx", "physics")} className={link}>
+                <Icon icon="lucide:download" size={14} />
+                Physics template (Excel)
+              </button>
+            )}
           </div>
-          {!inBank && <p className="mt-2 text-xs text-gray-500">The maths template has worked examples and a guide to typing maths.</p>}
+          {!inBank && (
+            <p className="mt-2 text-xs text-gray-500">
+              The maths and physics templates have worked examples and a guide to typing that subject.
+            </p>
+          )}
         </div>
 
         <label

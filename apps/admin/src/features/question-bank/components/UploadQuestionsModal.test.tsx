@@ -36,15 +36,27 @@ describe("template downloads", () => {
     await waitFor(() => expect(downloadBlob).toHaveBeenCalledWith(expect.anything(), filename));
   });
 
+  it.each([
+    ["a practice set", {kind: "set" as const, withResponses: true}, "practice", "physics-practice-template.xlsx"],
+    ["an exercise set", {kind: "set" as const, withResponses: false}, "exercise", "physics-exercise-template.xlsx"],
+    ["a mock exam", {kind: "set" as const, withResponses: false, withPassages: true}, "mock", "physics-mock-template.xlsx"],
+  ])("for %s the physics template is the %s one", async (_label, target, kind, filename) => {
+    open(target as never);
+    fireEvent.click(screen.getByRole("button", {name: /Physics template/}));
+    await waitFor(() => expect(downloadQuestionTemplate).toHaveBeenCalledWith("xlsx", kind, "physics"));
+    await waitFor(() => expect(downloadBlob).toHaveBeenCalledWith(expect.anything(), filename));
+  });
+
   it("gives the plain Excel template the columns that fit the set", async () => {
     open({kind: "set", withResponses: true} as never);
     fireEvent.click(screen.getByRole("button", {name: /Excel template/}));
     await waitFor(() => expect(downloadQuestionTemplate).toHaveBeenCalledWith("xlsx", "practice", "general"));
   });
 
-  it("has the general template and no maths one for the Question Bank", async () => {
+  it("has the general template and no maths or physics one for the Question Bank", async () => {
     open({kind: "bank"});
     expect(screen.queryByRole("button", {name: /Maths template/})).toBeNull();
+    expect(screen.queryByRole("button", {name: /Physics template/})).toBeNull();
     fireEvent.click(screen.getByRole("button", {name: /CSV template/}));
     await waitFor(() => expect(downloadQuestionTemplate).toHaveBeenCalledWith("csv", "general", "general"));
     await waitFor(() => expect(downloadBlob).toHaveBeenCalledWith(expect.anything(), "question-template.csv"));
