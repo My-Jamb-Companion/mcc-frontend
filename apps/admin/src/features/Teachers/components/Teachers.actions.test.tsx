@@ -79,6 +79,34 @@ vi.mock("../services/teacherPrograms.service", () => ({
   updateTeacherProfile: updateTeacherProfileMock,
 }));
 
+// The screen reads the address (a shared link names the teacher to open) and each opened teacher's public profile.
+const {nav, publicProfile, printProfileMock, shareMock} = vi.hoisted(() => ({
+  nav: {search: ""},
+  publicProfile: {
+    teacher_id: "t-1", name: "Tobi Teacher", photo_url: null, tagline: "Clear lessons, calm learners", has_intro_video: false,
+    subjects: ["mathematics"], curricula: ["waec"], grade_levels: ["sss"], teaching_style: ["interactive"], experience: "3to5",
+    highest_qualification: "bachelors", max_weekly_students: 10, available: true, fully_booked_reason: null, open_times: 3,
+    spaces_left: 10, bio: "I make maths feel easy.", intro_video_url: null, institution: "UI", graduation_year: 2015,
+    experience_summary: null, weekly_times: [{day_of_week: 2, start_time: "17:00", open: true}], similar: [],
+    listed: false, not_listed_reason: "not_approved", hidden_reason: null, chosen_by: 0,
+  },
+  printProfileMock: vi.fn(async () => undefined),
+  shareMock: vi.fn(async () => "copied" as const),
+}));
+vi.mock("next/navigation", () => ({useSearchParams: () => new URLSearchParams(nav.search)}));
+vi.mock("../services/teacherDirectory.service", () => ({
+  getTeacherDirectorySettings: vi.fn(async () => publicProfile),
+  setTeacherDirectorySettings: vi.fn(async () => publicProfile),
+}));
+vi.mock("../helper/profileExport", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../helper/profileExport")>()),
+  printProfile: printProfileMock,
+}));
+vi.mock("../helper/shareProfile", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../helper/shareProfile")>()),
+  shareTeacherProfile: shareMock,
+}));
+
 vi.mock("../services/media.service", () => ({
   uploadTeacherAvatar: vi.fn(async () => "https://cdn.example.com/avatar.png"),
 }));
@@ -115,6 +143,9 @@ let renderCount = 0;
 
 beforeEach(() => {
   renderCount = 0;
+  nav.search = "";
+  printProfileMock.mockClear();
+  shareMock.mockClear();
   updateTeacherProfileMock.mockClear();
   // A render loop is the reported symptom, so count commits and fail loudly
   // instead of hanging the run.
@@ -252,6 +283,66 @@ describe("Teacher profile editing", () => {
 
     expect(updateTeacherProfileMock).not.toHaveBeenCalled();
     expect(screen.getByText("Lekki, Lagos")).toBeTruthy();
+  });
+});
+
+describe("Teacher public profile in the profile panel", () => {
+  const openProfile = async () => {
+    renderScreen();
+    openMenu();
+    fireEvent.click(screen.getByText("Open profile"));
+    await waitFor(() => expect(screen.getByText("Lekki, Lagos")).toBeTruthy());
+  };
+
+  it("shows an unapproved teacher's public profile so an admin can read it before approving", async () => {
+    await openProfile();
+    expect(await screen.findByText("Public profile")).toBeTruthy();
+    expect(await screen.findByText("I make maths feel easy.")).toBeTruthy();
+    expect(screen.getByText("Clear lessons, calm learners")).toBeTruthy();
+    expect(screen.getByText("5:00 pm")).toBeTruthy();
+  });
+
+  it("Share copies a link to this teacher", async () => {
+    await openProfile();
+    fireEvent.click(screen.getByRole("button", {name: /Share/}));
+    await waitFor(() => expect(shareMock).toHaveBeenCalledWith("t-1", "Tobi Teacher"));
+  });
+
+  it("Export prints the profile page named after the teacher once the profile has loaded", async () => {
+    await openProfile();
+    await screen.findByText("I make maths feel easy.");
+    const exportButton = screen.getByRole("button", {name: /Export/});
+    await waitFor(() => expect((exportButton as HTMLButtonElement).disabled).toBe(false));
+    fireEvent.click(exportButton);
+    await waitFor(() => expect(printProfileMock).toHaveBeenCalledTimes(1));
+    const [html, title] = printProfileMock.mock.calls[0] as unknown as [string, string];
+    expect(title).toBe("Tobi Teacher - teacher profile");
+    expect(html).toContain("I make maths feel easy.");
+    expect(html).toContain("*******4567");
+    expect(html).not.toContain("08031234567");
+  });
+});
+
+describe("Opening a teacher from a shared link", () => {
+  it("opens the teacher named in the address", async () => {
+    nav.search = "teacher=t-1";
+    renderScreen();
+    expect(await screen.findByText("Lekki, Lagos")).toBeTruthy();
+    expect(await screen.findByText("I make maths feel easy.")).toBeTruthy();
+  });
+
+  it("stays on the list when the address names nobody in it", async () => {
+    nav.search = "teacher=missing";
+    renderScreen();
+    expect(screen.queryByText("Personal Details")).toBeNull();
+  });
+
+  it("closing the panel does not reopen it while the address still has the id", async () => {
+    nav.search = "teacher=t-1";
+    renderScreen();
+    await screen.findByText("Lekki, Lagos");
+    fireEvent.click(screen.getByLabelText("Close panel"));
+    await waitFor(() => expect(screen.queryByText("Personal Details")).toBeNull());
   });
 });
 

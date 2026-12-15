@@ -9,11 +9,13 @@ import TeachersTable from "./TeachersTable";
 import ViewTeacher from "./ViewTeacher";
 import Image from "next/image";
 import Link from "next/link";
+import {useSearchParams} from "next/navigation";
 import SendMessage from "./SendMessage";
 import AssignCRAModal from "./AssignCRA";
 import AssignProgram from "./AssignProgram";
 import TeacherAvatar from "./TeacherAvatar";
 import {
+  useAdminTeachers,
   useApproveTeacher,
   useAssignTeacherToAssignment,
   useDisableTeacher,
@@ -43,6 +45,13 @@ export default function Teachers() {
   const {data: escalatedAssignments = []} = useEscalatedAssignments(
     isAssignOpen ? teacher?.subject : undefined,
   );
+
+  // A shared link (/dashboard/teachers?teacher=<id>) opens that teacher's profile. Closing it is remembered, so the
+  // panel doesn't come straight back while the address still has the id.
+  const linkedId = useSearchParams().get("teacher");
+  const [dismissedLink, setDismissedLink] = useState<string | null>(null);
+  const {teachers: allTeachers} = useAdminTeachers();
+  const linkedTeacher = linkedId && linkedId !== dismissedLink ? (allTeachers.find((t) => t.id === linkedId) ?? null) : null;
 
   const handleOpenProfile = (teacher: Teacher) => {
     setViewTeacher(true);
@@ -189,13 +198,14 @@ export default function Teachers() {
 
       <div>
         <ViewTeacher
-          isOpen={viewTeacher}
-          teacher={teacher}
+          isOpen={viewTeacher || !!linkedTeacher}
+          teacher={viewTeacher ? teacher : linkedTeacher}
           onDisableTeacher={handleDisableTeacher}
           onEnableTeacher={handleEnableTeacher}
           onClose={() => {
             setViewTeacher(false);
             setTeacher(null);
+            setDismissedLink(linkedId);
           }}
         />
 
