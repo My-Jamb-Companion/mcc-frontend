@@ -1,12 +1,9 @@
 import {useState} from "react";
-import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
+import {useMutation, useQueryClient} from "@tanstack/react-query";
 import {Button, showError, showSuccess} from "@mcc/ui";
 import {extractApiError} from "@mcc/api";
-import {
-  getTeacherDirectorySettings, setTeacherDirectorySettings, type TeacherDirectorySettings,
-} from "../services/teacherDirectory.service";
-
-const key = (teacherId: string) => ["teacher-directory-settings", teacherId];
+import {setTeacherDirectorySettings, type TeacherDirectorySettings} from "../services/teacherDirectory.service";
+import {teacherPublicProfileKey, useTeacherPublicProfile} from "../hooks/useTeacherPublicProfile";
 
 /**
  * Where this teacher stands in the list families choose from: whether they show, how many weekly students they
@@ -14,13 +11,10 @@ const key = (teacherId: string) => ["teacher-directory-settings", teacherId];
  */
 export function DirectorySettings({teacherId}: {teacherId: string}) {
   const queryClient = useQueryClient();
-  const {data, isLoading, isError} = useQuery({
-    queryKey: key(teacherId),
-    queryFn: () => getTeacherDirectorySettings(teacherId),
-  });
+  const {data, isLoading, isError} = useTeacherPublicProfile(teacherId);
   const save = useMutation({
     mutationFn: (settings: TeacherDirectorySettings) => setTeacherDirectorySettings(teacherId, settings),
-    onSuccess: (profile) => queryClient.setQueryData(key(teacherId), profile),
+    onSuccess: (profile) => queryClient.setQueryData(teacherPublicProfileKey(teacherId), profile),
   });
 
   const [hiding, setHiding] = useState(false);

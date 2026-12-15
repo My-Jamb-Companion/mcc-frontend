@@ -7,7 +7,11 @@ import {FormInputs} from "@mcc/features";
 import {Teacher} from "../types/types";
 import TeacherAvatar from "./TeacherAvatar";
 import {DirectorySettings} from "./DirectorySettings";
+import {PublicProfileSection} from "./PublicProfileSection";
 import {useTeacherDetail, useUpdateTeacherProfile} from "../hooks/useAdminTeachers";
+import {useTeacherPublicProfile} from "../hooks/useTeacherPublicProfile";
+import {buildProfileHtml, exportTitle, printProfile} from "../helper/profileExport";
+import {shareTeacherProfile} from "../helper/shareProfile";
 import {uploadTeacherAvatar} from "../services/media.service";
 import {useMyAccess} from "@/src/features/admin-access/hooks/useAdminAccess";
 import {canManage, MyAccess} from "@/src/features/admin-access/helper/access";
@@ -49,6 +53,8 @@ export default function ViewTeacher({
     isOpen ? teacher?.id : undefined,
   );
   const updateProfile = useUpdateTeacherProfile(teacher?.id);
+  const publicProfile = useTeacherPublicProfile(isOpen ? teacher?.id : undefined);
+  const [isExporting, setIsExporting] = useState(false);
 
   const [isEditing, setIsEditing] = useState(false);
   const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
@@ -74,6 +80,31 @@ export default function ViewTeacher({
   const rating = detail ? (detail.rating ?? 0) : listRating;
   const rank = detail ? (detail.leaderboard_position ?? 0) : (teacher?.rank ?? 0);
   const isActive = (detail?.status ?? "active") !== "inactive";
+
+  async function handleShare() {
+    if (!teacher) return;
+    try {
+      const outcome = await shareTeacherProfile(teacher.id, name);
+      if (outcome === "copied") showSuccess("Link copied. Only signed-in admins can open it.");
+    } catch {
+      showError("Couldn't share or copy the link. Please try again.");
+    }
+  }
+
+  async function handleExport() {
+    if (!publicProfile.data) return;
+    setIsExporting(true);
+    try {
+      await printProfile(
+        buildProfileHtml({detail, profile: publicProfile.data, approval: teacher?.status}),
+        exportTitle(name),
+      );
+    } catch {
+      showError("Couldn't prepare the PDF. Please try again.");
+    } finally {
+      setIsExporting(false);
+    }
+  }
 
   async function handleAvatarChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -121,12 +152,17 @@ export default function ViewTeacher({
                   <Button
                     variant={"ghost"}
                     leftIcon={<Icon icon="mdi-light:share" />}
+                    onClick={handleShare}
                   >
                     Share
                   </Button>
                   <Button
                     variant={"ghost"}
-                    leftIcon={<Icon icon="mdi-light:share" />}
+                    leftIcon={<Icon icon="lucide:download" />}
+                    onClick={handleExport}
+                    loading={isExporting}
+                    disabled={!publicProfile.data || isLoadingDetail}
+                    title="Save this profile as a PDF"
                   >
                     Export
                   </Button>
@@ -245,6 +281,8 @@ export default function ViewTeacher({
                       }
                     }}
                   />
+
+                  <PublicProfileSection teacherId={teacher.id} />
 
                   <Programs programs={detail?.programs} isLoading={isLoadingDetail} />
 

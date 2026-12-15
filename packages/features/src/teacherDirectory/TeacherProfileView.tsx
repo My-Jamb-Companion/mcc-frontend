@@ -60,11 +60,13 @@ function WeeklyTimes({times}: {times: ApiWeeklyTime[]}) {
 
 /**
  * Everything a family sees about a teacher. `action` is the choose button (or anything else the page wants there);
- * `onOpenSimilar` opens one of the similar teachers suggested when this one is fully booked.
+ * `onOpenSimilar` opens one of the similar teachers suggested when this one is fully booked. `adminView` is for a page
+ * that already has its own heading with the teacher's photo and name (the admin console): it leaves out that heading,
+ * the similar teachers and the line that speaks to families.
  */
 export function TeacherProfileView({
-  profile, action, onOpenSimilar,
-}: {profile: ApiTeacherProfile; action?: ReactNode; onOpenSimilar?: (teacher: ApiTeacherCard) => void}) {
+  profile, action, onOpenSimilar, adminView = false,
+}: {profile: ApiTeacherProfile; action?: ReactNode; onOpenSimilar?: (teacher: ApiTeacherCard) => void; adminView?: boolean}) {
   const experience = experienceLabel(profile.experience);
   const qualification = qualificationLabel(profile.highest_qualification);
   const expertise = [
@@ -74,17 +76,24 @@ export function TeacherProfileView({
 
   return (
     <div className="space-y-6">
-      <div className="flex items-start gap-4">
-        <TeacherAvatar name={profile.name} photoUrl={profile.photo_url} size={72} />
-        <div className="min-w-0 flex-1 space-y-1">
-          <h2 className="text-xl font-bold text-foreground">{profile.name}</h2>
-          {profile.tagline && <p className="text-sm text-subtle">{profile.tagline}</p>}
-          <div className="flex flex-wrap items-center gap-2 pt-1">
-            <AvailabilityBadge teacher={profile} />
-            {experience && <span className="text-xs text-muted">{experience}</span>}
+      {adminView ? (
+        <div className="space-y-1">
+          {profile.tagline && <p className="text-base font-medium text-foreground">{profile.tagline}</p>}
+          {experience && <p className="text-xs text-muted">{experience}</p>}
+        </div>
+      ) : (
+        <div className="flex items-start gap-4">
+          <TeacherAvatar name={profile.name} photoUrl={profile.photo_url} size={72} />
+          <div className="min-w-0 flex-1 space-y-1">
+            <h2 className="text-xl font-bold text-foreground">{profile.name}</h2>
+            {profile.tagline && <p className="text-sm text-subtle">{profile.tagline}</p>}
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              <AvailabilityBadge teacher={profile} />
+              {experience && <span className="text-xs text-muted">{experience}</span>}
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
       {action}
 
@@ -127,10 +136,12 @@ export function TeacherProfileView({
 
       <Section title="Free weekly times">
         <WeeklyTimes times={profile.weekly_times} />
-        <p className="text-xs text-muted">One-hour sessions, Nigerian time. The exact time is agreed on your onboarding call.</p>
+        <p className="text-xs text-muted">
+          {adminView ? "One-hour sessions, Nigerian time." : "One-hour sessions, Nigerian time. The exact time is agreed on your onboarding call."}
+        </p>
       </Section>
 
-      {!profile.available && profile.similar.length > 0 && (
+      {!adminView && !profile.available && profile.similar.length > 0 && (
         <Section title="Similar teachers with space">
           <div className="grid gap-3">
             {profile.similar.map((t) => (
