@@ -61,5 +61,10 @@ jobs:
         env:
           TURBO_TELEMETRY_DISABLED: 1
 
+      # `eslint .` across every app and package needs about 2.2 GB of Node heap, and Node's default on the runner is
+      # about 2 GB, so the step ran out of memory ("JavaScript heap out of memory", exit 134) on a run that had passed
+      # before: it was always close to the limit and the code did not change much. The runner has the memory to spare.
       - name: Lint
         run: pnpm lint
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
