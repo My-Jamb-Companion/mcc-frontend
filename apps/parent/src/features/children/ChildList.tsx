@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useChildren } from "./useChildren";
+import { childName, signInLine } from "./childSignIn";
 
 export const ChildList = () => {
   const { data: children, isLoading, isError } = useChildren();
@@ -31,8 +32,8 @@ export const ChildList = () => {
             className="flex items-center justify-between rounded-lg border border-muted/20 px-4 py-3 hover:border-primary/40 transition-colors"
           >
             <div>
-              <p className="font-medium">{child.full_name || child.email}</p>
-              <p className="text-sm text-muted">{child.email}</p>
+              <p className="font-medium">{childName(child)}</p>
+              <p className="text-sm text-muted">{signInLine(child)}</p>
             </div>
             <span className="text-xs rounded-full px-2 py-0.5 bg-muted/10 text-muted capitalize">
               {child.relationship}

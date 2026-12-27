@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useChildDetail } from "./useChildren";
+import { childName, signInLine } from "./childSignIn";
+import { SetChildPassword } from "./SetChildPassword";
 import { ChildCheckout } from "../payments/ChildCheckout";
 import { ChildAdvisor } from "../advisor/ChildAdvisor";
 import { ExamReadinessList } from "./ExamReadinessList";
@@ -25,9 +27,13 @@ export const ChildDetail = () => {
       {child && (
         <div className="mt-2 space-y-8">
           <div>
-            <h1 className="text-xl font-semibold">{child.full_name || child.email}</h1>
-            <p className="text-sm text-muted">{child.email}</p>
+            <h1 className="text-xl font-semibold">{childName(child)}</h1>
+            <p className="text-sm text-muted">{signInLine(child)}</p>
           </div>
+
+          {child.username && (
+            <SetChildPassword childId={child.child_id} name={child.full_name?.split(" ")[0] || child.username} />
+          )}
 
           <ChildCheckout childId={child.child_id} childName={child.full_name || "Your child"} />
 

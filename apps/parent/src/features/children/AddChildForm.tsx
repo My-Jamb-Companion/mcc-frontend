@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Controller, FormInputs, useForm } from "@mcc/features";
@@ -7,6 +8,8 @@ import { Button, LegalLink } from "@mcc/ui";
 import { extractApiError } from "@mcc/api";
 import { useAddChild } from "./useChildren";
 import { AddChildInput } from "./children.service";
+import { ChildSignInFields } from "./ChildSignInFields";
+import { ChildSignInMode, withSignIn } from "./childSignIn";
 
 const RELATIONSHIPS = [
   { label: "Parent", value: "parent" },
@@ -17,12 +20,13 @@ const RELATIONSHIPS = [
 export const AddChildForm = () => {
   const router = useRouter();
   const addChild = useAddChild();
+  const [mode, setMode] = useState<ChildSignInMode>("username");
   const { register, control, handleSubmit, formState } = useForm<AddChildInput>({
     defaultValues: { relationship: "parent", guardian_consent: false },
   });
 
   const onSubmit = (data: AddChildInput) => {
-    addChild.mutate(data, { onSuccess: (child) => router.push(`/children/${child.child_id}`) });
+    addChild.mutate(withSignIn(data, mode), { onSuccess: (child) => router.push(`/children/${child.child_id}`) });
   };
 
   return (
@@ -32,11 +36,13 @@ export const AddChildForm = () => {
         registration={register("child_full_name")}
         errors={formState.errors.child_full_name}
       />
-      <FormInputs
-        label="Child's email"
-        type="email"
-        registration={register("child_email", { required: "Required" })}
-        errors={formState.errors.child_email}
+      <ChildSignInFields
+        mode={mode}
+        onModeChange={setMode}
+        registerUsername={(rules) => register("child_username", rules)}
+        registerEmail={(rules) => register("child_email", rules)}
+        usernameError={formState.errors.child_username}
+        emailError={formState.errors.child_email}
       />
       <FormInputs
         label="Set a password for your child"
@@ -86,8 +92,8 @@ export const AddChildForm = () => {
       )}
 
       <p className="text-xs text-muted">
-        This creates a new account for your child, ready to use straight away. The email must not already be
-        registered with SmartLearnersHQ.
+        This creates a new account for your child, ready to use straight away. The {mode === "email" ? "email" : "username"}{" "}
+        must not already be in use on SmartLearnersHQ.
       </p>
 
       {addChild.isError && (

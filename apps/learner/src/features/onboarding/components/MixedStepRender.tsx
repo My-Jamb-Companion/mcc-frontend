@@ -1,5 +1,6 @@
 import {Controller, FormInputs, useFormContext} from "@mcc/features";
 import {useConsentState} from "@/src/features/consent/hooks/useConsent";
+import {useProfile} from "@/src/features/account/hooks/useProfile";
 import {isUnder18, todayIso} from "@/src/features/consent/helper/age";
 import {MixedStep} from "../types/formTypes";
 
@@ -8,6 +9,9 @@ export function MixedStepRenderer({step}: {step: MixedStep}) {
   // A parent who created this account has already recorded the date of birth; don't ask the child again.
   const {data: consent} = useConsentState();
   const ageKnown = Boolean(consent?.age_known);
+  // A child who signs in with a username keeps it, so there is no nickname to choose.
+  const {data: profile} = useProfile();
+  const hasFixedName = Boolean(profile?.signs_in_with_username);
   const minor = isUnder18(watch("dateOfBirth") ?? "");
 
   return (
@@ -15,6 +19,7 @@ export function MixedStepRenderer({step}: {step: MixedStep}) {
       {step.fields.map((field) => {
         switch (field.inputType) {
           case "text":
+            if (hasFixedName && field.id === "nickname") return null;
             return (
               <FormInputs
                 key={field.id}

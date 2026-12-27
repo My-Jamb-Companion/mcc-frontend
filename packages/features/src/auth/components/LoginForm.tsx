@@ -10,6 +10,7 @@ export const LoginForm = ({
   showForgotPassword,
   onSuccess,
   whatsAppHref,
+  allowUsername = false,
 }: {
   more?: boolean;
   /** Independent of `more` -- every app benefits from a working password
@@ -22,6 +23,8 @@ export const LoginForm = ({
   onSuccess?: (user: User) => void;
   /** Where the "Log in with WhatsApp" page lives; the link only shows when set. */
   whatsAppHref?: string;
+  /** The student app: a child set up by a parent may sign in with a username instead of an email address. */
+  allowUsername?: boolean;
 }) => {
   const resolvedShowForgotPassword = showForgotPassword ?? more;
   const {loginMutation} = useAuth();
@@ -69,11 +72,13 @@ export const LoginForm = ({
 
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
               <FormInputs
-                label="Email"
-                type="email"
-                placeholder="Enter your email address"
+                label={allowUsername ? "Email or username" : "Email"}
+                type={allowUsername ? "text" : "email"}
+                placeholder={allowUsername ? "Your email address or username" : "Enter your email address"}
+                // A phone would otherwise capitalise or "correct" a username.
+                inputProps={allowUsername ? {autoCapitalize: "none", autoCorrect: "off", spellCheck: false, autoComplete: "username"} : undefined}
                 registration={register("email", {
-                  required: "Email is required",
+                  required: allowUsername ? "Enter your email or username" : "Email is required",
                 })}
                 errors={errors.email as FieldError}
               />
@@ -96,7 +101,7 @@ export const LoginForm = ({
                 <p className="text-red-500 text-sm text-center">
                   {extractApiError(
                     loginMutation.error,
-                    "Invalid email or password",
+                    allowUsername ? "Invalid sign-in details" : "Invalid email or password",
                   )}
                 </p>
               )}

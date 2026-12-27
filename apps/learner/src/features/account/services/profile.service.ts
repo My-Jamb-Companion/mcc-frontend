@@ -9,7 +9,9 @@ export interface ApiProfileAddress {
 
 export interface ApiProfile {
   user_id: string;
-  email: string;
+  /** Null for a child who signs in with a username. */
+  email: string | null;
+  signs_in_with_username?: boolean;
   role: string;
   is_active: boolean;
   full_name?: string | null;
