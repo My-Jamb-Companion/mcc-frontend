@@ -34,8 +34,12 @@ export const AREA_LABELS: Record<string, string> = {
   ai: "AI tools & settings",
 };
 
-/** Console route -> the area it needs, longest prefix first. "/dashboard" itself is the home page. */
-const ROUTE_AREAS: [string, string][] = [
+/** Pages that serve several areas: any one of them opens the page (as the server's rule for uploads does). */
+const CONTENT_AREAS = ["courses", "exams", "question_bank", "landing"];
+
+/** Console route -> the area (or areas) it needs, longest prefix first. "/dashboard" itself is the home page. */
+const ROUTE_AREAS: [string, string | string[]][] = [
+  ["/dashboard/audio", CONTENT_AREAS],
   ["/dashboard/performance", "analytics"],
   ["/dashboard/live-sessions", "live_sessions"],
   ["/dashboard/ai-studio", "ai"],
@@ -57,12 +61,15 @@ const ROUTE_AREAS: [string, string][] = [
   ["/settings", "ai"],
 ];
 
-/** The area a console path belongs to; null for the home page and anything unmapped. */
-export function areaForPath(pathname: string | null | undefined): string | null {
-  if (!pathname) return null;
+/** The areas a console path belongs to; empty for the home page and anything unmapped. */
+export function areasForPath(pathname: string | null | undefined): string[] {
+  if (!pathname) return [];
   const hit = ROUTE_AREAS.find(([prefix]) => pathname === prefix || pathname.startsWith(prefix + "/"));
-  return hit ? hit[1] : null;
+  return hit ? [hit[1]].flat() : [];
 }
+
+/** The first of them, for naming the page. */
+export const areaForPath = (pathname: string | null | undefined): string | null => areasForPath(pathname)[0] ?? null;
 
 export const levelFor = (access: MyAccess | undefined, area: string): AccessLevel =>
   access?.is_super ? "manage" : (access?.permissions[area] ?? "none");
@@ -73,8 +80,8 @@ export const canManage = (access: MyAccess | undefined, area: string): boolean =
 /** Whether a page may be opened. Unknown access (not loaded, or the server can't say) shows everything:
  * the server still refuses what it must, so this never decides security. */
 export function canOpen(access: MyAccess | undefined, pathname: string | null | undefined): boolean {
-  const area = areaForPath(pathname);
-  return !access || area === null || canView(access, area);
+  const areas = areasForPath(pathname);
+  return !access || areas.length === 0 || areas.some((area) => canView(access, area));
 }
 
 /** The first console page this admin can open, to send them somewhere useful. */

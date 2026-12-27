@@ -132,3 +132,15 @@ describe("templates", () => {
     expect(hasValidAccess("super_admin", {})).toBe(true);
   });
 });
+
+describe("pages that serve several areas", () => {
+  const limited = (permissions: Record<string, "none" | "view" | "manage">) =>
+    ({user_id: "u", level: "limited", is_super: false, preset: "custom", preset_label: "Custom", permissions}) as const;
+
+  it("opens the audio library for any content area, and for no other", () => {
+    for (const area of ["courses", "exams", "question_bank", "landing"]) {
+      expect(canOpen(limited({[area]: "view"}), "/dashboard/audio")).toBe(true);
+    }
+    expect(canOpen(limited({finance: "manage", teachers: "manage"}), "/dashboard/audio")).toBe(false);
+  });
+});
