@@ -85,6 +85,7 @@ const NAV_ENTRIES: NavEntry[] = [
       {key: "exam-catalog", label: "Exams & subjects", href: "/dashboard/exam-program/catalog"},
       {key: "categories", label: "Categories", href: "/dashboard/categories"},
       {key: "question-bank", label: "Question Bank", href: "/dashboard/question-bank"},
+      {key: "audio", label: "Audio library", href: "/dashboard/audio"},
       {key: "explore-slider", label: "Explore slider", href: "/dashboard/explore-slider"},
       {key: "landing", label: "Landing page", href: "/dashboard/landing"},
       {key: "legal", label: "Legal pages", href: "/dashboard/legal"},

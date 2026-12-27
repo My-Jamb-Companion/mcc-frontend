@@ -3,7 +3,7 @@
 import Link from "next/link";
 import {usePathname} from "next/navigation";
 import {ReactNode} from "react";
-import {AREA_LABELS, areaForPath, canManage, canOpen, firstAllowedHref, MyAccess} from "../helper/access";
+import {AREA_LABELS, areaForPath, areasForPath, canManage, canOpen, firstAllowedHref, MyAccess} from "../helper/access";
 import {useMyAccess} from "../hooks/useAdminAccess";
 
 /** Pages worth sending an admin to, in order, when the one they asked for is not theirs. */
@@ -74,7 +74,8 @@ export default function AccessGate({children}: {children: ReactNode}) {
     );
   }
 
-  const viewOnly = access && area && !access.is_super && !canManage(access, area);
+  // A page that serves several areas is view-only only when the admin can manage none of them.
+  const viewOnly = access && area && !access.is_super && !areasForPath(pathname).some((a) => canManage(access, a));
   return (
     <>
       {viewOnly && (
