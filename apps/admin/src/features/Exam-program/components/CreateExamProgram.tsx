@@ -101,7 +101,7 @@ function Step2({
   programId: string;
 }) {
   return (
-    <div className="mt-5 h-full rounded-xl border border-muted/20 p-6">
+    <div className="mt-5 min-h-[420px] flex-1 rounded-xl border border-muted/20 p-6">
       <ContentStep
         onNext={onNext}
         onBack={onBack}
@@ -127,7 +127,7 @@ function Step3({
   isPublished: boolean;
 }) {
   return (
-    <div className="flex flex-col h-full mt-5 rounded-xl border border-muted/20 p-6">
+    <div className="mt-5 flex flex-1 flex-col rounded-xl border border-muted/20 p-6">
       <PromotionalCoverUpload
         exam={exam}
         subject={subject}
