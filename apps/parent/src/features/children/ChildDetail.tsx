@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import { useChildDetail } from "./useChildren";
 import { childName, signInLine } from "./childSignIn";
 import { SetChildPassword } from "./SetChildPassword";
+import { ChildRecordings } from "./ChildRecordings";
 import { ChildCheckout } from "../payments/ChildCheckout";
 import { ChildAdvisor } from "../advisor/ChildAdvisor";
 import { ExamReadinessList } from "./ExamReadinessList";
@@ -34,6 +35,8 @@ export const ChildDetail = () => {
           {child.username && (
             <SetChildPassword childId={child.child_id} name={child.full_name?.split(" ")[0] || child.username} />
           )}
+
+          <ChildRecordings childId={child.child_id} name={child.full_name?.split(" ")[0] || child.username || "your child"} />
 
           <ChildCheckout childId={child.child_id} childName={child.full_name || "Your child"} />
 

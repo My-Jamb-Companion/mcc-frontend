@@ -389,7 +389,11 @@ export default function CourseContent({
 
           {!activeQuizModuleId && !activeExercise && !activeQuizSet && activeLesson && !activeLesson.locked && !!activeLesson.phrases?.length && (
             <div className="mt-4">
-              <PhraseList key={activeLesson.id} phrases={activeLesson.phrases} />
+              <PhraseList
+                key={activeLesson.id}
+                phrases={activeLesson.phrases}
+                record={{purpose: "course", targetId: courseId, lectureId: activeLesson.id}}
+              />
             </div>
           )}
 

@@ -336,7 +336,11 @@ export default function ExamProgramContent({programId, program}: ExamProgramCont
           )}
           {!session && !viewingGrades && !!activeLecture?.phrases?.length && (
             <div className="mt-4">
-              <PhraseList key={activeLecture.lecture_id} phrases={activeLecture.phrases} />
+              <PhraseList
+                key={activeLecture.lecture_id}
+                phrases={activeLecture.phrases}
+                record={{purpose: "exam", targetId: programId, lectureId: activeLecture.lecture_id}}
+              />
             </div>
           )}
 
