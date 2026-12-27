@@ -36,7 +36,9 @@ export default function DashboardLayout({
     <section className="flex flex-col h-screen scrollbar-hide">
       <div
         className="grid max-sm:grid-cols-1 h-full relative overflow-hidden bg-[#F7F7FB]"
-        style={{gridTemplateColumns: "auto 1fr"}}
+        // The row is pinned to the window. Left to size itself it grows to the height of the menu, which pushed the foot of
+        // every page (and its buttons) off the screen; pinned, the open menu scrolls on its own instead.
+        style={{gridTemplateColumns: "auto 1fr", gridTemplateRows: "minmax(0, 1fr)"}}
       >
         <SideNav />
         <div className="flex flex-col w-full h-full col-start-2 max-sm:pl-0 p-2 overflow-hidden">

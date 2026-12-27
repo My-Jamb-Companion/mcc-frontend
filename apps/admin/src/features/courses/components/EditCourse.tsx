@@ -71,7 +71,7 @@ function Step2({
   saveDraft: () => void;
 }) {
   return (
-    <div className="mt-5 h-full rounded-xl border border-muted/20 p-6">
+    <div className="mt-5 min-h-[420px] flex-1 rounded-xl border border-muted/20 p-6">
       <ContentStep
         onNext={onNext}
         onBack={onBack}
@@ -97,7 +97,7 @@ function Step3({
   isEdit: boolean;
 }) {
   return (
-    <div className="flex flex-col h-full mt-5 rounded-xl border border-muted/20 p-6">
+    <div className="mt-5 flex flex-1 flex-col rounded-xl border border-muted/20 p-6">
       <PromotionalCoverUpload
         courseName={courseName}
         isPublished={isPublished}
