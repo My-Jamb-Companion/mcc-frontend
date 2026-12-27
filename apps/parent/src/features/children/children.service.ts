@@ -2,7 +2,10 @@ import { apiClient } from "@mcc/api";
 
 export interface ChildSummary {
   child_id: string;
-  email: string;
+  /** Null for a child who signs in with a username. */
+  email: string | null;
+  /** Set only for a child who signs in with it. */
+  username?: string | null;
   full_name: string | null;
   relationship: string;
   linked_at: string;
@@ -55,7 +58,8 @@ export interface ChildExamReadiness {
 
 export interface ChildDetail {
   child_id: string;
-  email: string;
+  email: string | null;
+  username?: string | null;
   full_name: string | null;
   has_active_enrollment: boolean;
   program_performance: ProgramPerformance[];
@@ -86,7 +90,9 @@ export const getChildDetail = async (childId: string): Promise<ChildDetail> => {
 };
 
 export interface AddChildInput {
-  child_email: string;
+  /** The child's own email, or a username for a child without one: exactly one of the two. */
+  child_email?: string;
+  child_username?: string;
   child_password: string;
   child_full_name?: string;
   relationship: string;
@@ -96,8 +102,13 @@ export interface AddChildInput {
   guardian_consent: boolean;
 }
 
-/** Endpoint: POST /parent/children -- creates a new child account and links it. 409 when the email is already registered. */
+/** Endpoint: POST /parent/children -- creates a new child account and links it. 409 when the email or username is taken. */
 export const addChild = async (input: AddChildInput): Promise<ChildSummary> => {
   const res = await apiClient.post<{ data: ChildSummary }>("/parent/children", input);
   return res.data.data;
+};
+
+/** Endpoint: PUT /parent/children/<id>/password -- only for a child who signs in with a username. */
+export const setChildPassword = async (childId: string, newPassword: string): Promise<void> => {
+  await apiClient.put(`/parent/children/${childId}/password`, { new_password: newPassword });
 };

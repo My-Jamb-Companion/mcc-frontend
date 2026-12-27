@@ -93,13 +93,19 @@ export function AccountPersonalInformationForm({
           })}
           errors={errors.fullName}
         />
-        <FormInputs
-          label="Username"
-          registration={register("username", {
-            required: "Username is required",
-          })}
-          errors={errors.username}
-        />
+        <div>
+          <FormInputs
+            label="Username"
+            registration={register("username", {
+              required: "Username is required",
+            })}
+            errors={errors.username}
+            inputProps={user.signsInWithUsername ? {readOnly: true} : undefined}
+          />
+          {user.signsInWithUsername && (
+            <p className="mt-1 text-[11px] text-muted">This is what you sign in with.</p>
+          )}
+        </div>
         <FormInputs
           label="Parent name"
           registration={register("parentName")}
@@ -108,12 +114,14 @@ export function AccountPersonalInformationForm({
       </div>
 
       <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <FormInputs
-          label="Email Address"
-          type="email"
-          registration={register("email", {required: "Email is required"})}
-          errors={errors.email}
-        />
+        {!user.signsInWithUsername && (
+          <FormInputs
+            label="Email Address"
+            type="email"
+            registration={register("email", {required: "Email is required"})}
+            errors={errors.email}
+          />
+        )}
 
         <div className="grid grid-cols-[auto_1fr] gap-2">
           <Controller

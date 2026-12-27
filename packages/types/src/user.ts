@@ -7,7 +7,8 @@ export type Role = "student" | "teacher" | "admin" | "parent";
 
 export interface User {
   user_id: string;
-  email: string;
+  /** Null for a child who signs in with a username instead of an email address. */
+  email: string | null;
   role: Role;
   is_onboarded?: boolean;
 }

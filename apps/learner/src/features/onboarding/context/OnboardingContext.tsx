@@ -75,7 +75,8 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
   const finishOnboarding = useCallback(
     async (data: FormValues) => {
       const payload: OnboardingPayload = {
-        username: data.nickname,
+        // Not asked of a child who signs in with a username; the server keeps theirs.
+        username: data.nickname ?? "",
         preferred_language: data.language,
         self_description: data.role,
         referral_source: data.referral.join(","),
@@ -175,8 +176,8 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
               try {
                 const result =
                   item.kind === "course"
-                    ? await initializeCoursePayment(item.id, "paid", user?.email)
-                    : await registerForProgram(item.id, user?.email);
+                    ? await initializeCoursePayment(item.id, "paid", user?.email ?? undefined)
+                    : await registerForProgram(item.id, user?.email ?? undefined);
                 if (result.checkout_url && tab) {
                   tab.location.href = result.checkout_url;
                 } else {

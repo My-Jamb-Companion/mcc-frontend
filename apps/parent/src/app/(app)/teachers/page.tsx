@@ -5,6 +5,7 @@ import {Suspense, useState} from "react";
 import {useSearchParams} from "next/navigation";
 import {TeacherDirectory} from "@mcc/features";
 import {useChildren} from "@/src/features/children/useChildren";
+import {childName} from "@/src/features/children/childSignIn";
 
 export default function TeachersPage() {
   return (
@@ -23,7 +24,7 @@ function Teachers() {
   const childId = picked || (children?.length === 1 ? children[0].child_id : "");
 
   const child = children?.find((c) => c.child_id === childId);
-  const childName = child ? child.full_name || child.email : undefined;
+  const selectedName = child ? childName(child) : undefined;
 
   const chooser = isLoading ? null : !children?.length ? (
     <p className="rounded-2xl border border-dashed border-muted/30 p-4 text-sm text-muted">
@@ -41,7 +42,7 @@ function Teachers() {
       >
         <option value="">Pick a child</option>
         {children.map((c) => (
-          <option key={c.child_id} value={c.child_id}>{c.full_name || c.email}</option>
+          <option key={c.child_id} value={c.child_id}>{childName(c)}</option>
         ))}
       </select>
       {!childId && <span className="text-xs text-muted">Pick a child to choose a teacher for them.</span>}
@@ -52,7 +53,7 @@ function Teachers() {
     <TeacherDirectory
       key={childId || "none"}
       studentId={childId || undefined}
-      studentName={childName ?? undefined}
+      studentName={selectedName}
       chooser={chooser}
       canChoose={!!childId}
     />

@@ -62,6 +62,9 @@ export default function ForgetPassword() {
             >
               {requestMutation.isPending ? "Sending..." : "Send Code"}
             </button>
+            <p className="text-muted text-center text-sm">
+              Sign in with a username? Ask your parent to set a new password for you in the parent app.
+            </p>
           </form>
         </>
       )}

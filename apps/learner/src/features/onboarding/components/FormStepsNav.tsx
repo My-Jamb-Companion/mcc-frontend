@@ -1,5 +1,6 @@
 import {useFormContext} from "@mcc/features";
 import {useConsentState} from "@/src/features/consent/hooks/useConsent";
+import {useProfile} from "@/src/features/account/hooks/useProfile";
 import {isPlausibleDob, isUnder18} from "@/src/features/consent/helper/age";
 import {FormStep, SelectedOnboardingItem} from "../types/formTypes";
 
@@ -21,6 +22,8 @@ export function StepNavigation({
   const {trigger, watch} = useFormContext();
   const {data: consent} = useConsentState();
   const ageKnown = Boolean(consent?.age_known);
+  const {data: profile} = useProfile();
+  const hasFixedName = Boolean(profile?.signs_in_with_username);
   // Subscribes this component to every field change (not just tile
   // selections) so isStepValid re-evaluates live as the student types --
   // getValues() alone is a one-off snapshot with no reactivity, which left
@@ -35,6 +38,7 @@ export function StepNavigation({
     if (currentStep.inputType === "mixed") {
       fields = currentStep.fields
         .filter((f) => !(ageKnown && f.inputType === "date-of-birth"))
+        .filter((f) => !(hasFixedName && f.id === "nickname"))
         .map((f) => f.id);
     }
 
@@ -70,6 +74,7 @@ export function StepNavigation({
           if (ageKnown || !isUnder18(values.dateOfBirth ?? "")) return true;
           return EMAIL.test((values[f.id] ?? "").trim());
         }
+        if (hasFixedName && f.id === "nickname") return true;
         if (f.validation?.required) {
           return values[f.id];
         }

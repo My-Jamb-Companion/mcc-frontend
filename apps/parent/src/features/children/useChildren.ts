@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { addChild, getChildDetail, getChildren } from "./children.service";
+import { addChild, getChildDetail, getChildren, setChildPassword } from "./children.service";
 
 export const useChildren = () => useQuery({ queryKey: ["parent", "children"], queryFn: getChildren });
 
@@ -13,3 +13,6 @@ export const useAddChild = () => {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["parent", "children"] }),
   });
 };
+
+export const useSetChildPassword = (childId: string) =>
+  useMutation({ mutationFn: (newPassword: string) => setChildPassword(childId, newPassword) });

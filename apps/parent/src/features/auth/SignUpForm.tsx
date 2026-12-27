@@ -6,6 +6,8 @@ import { Button, LegalLink, TurnstileWidget } from "@mcc/ui";
 import { extractApiError } from "@mcc/api";
 import { useSignupParentAndChild } from "./useSignupParentAndChild";
 import { ParentChildSignupInput } from "./signup.service";
+import { ChildSignInFields } from "../children/ChildSignInFields";
+import { ChildSignInMode, withSignIn } from "../children/childSignIn";
 
 const RELATIONSHIPS = [
   { label: "Parent", value: "parent" },
@@ -15,8 +17,9 @@ const RELATIONSHIPS = [
 
 export const SignUpForm = () => {
   const signup = useSignupParentAndChild();
-  const [submitted, setSubmitted] = useState<{ parentEmail: string } | null>(null);
-  const { register, control, handleSubmit, formState, watch } = useForm<ParentChildSignupInput>({
+  const [submitted, setSubmitted] = useState<{ parentEmail: string; childUsername?: string } | null>(null);
+  const [mode, setMode] = useState<ChildSignInMode>("username");
+  const { register, control, handleSubmit, formState, getValues } = useForm<ParentChildSignupInput>({
     defaultValues: { relationship: "parent", guardian_consent: false },
   });
 
@@ -25,9 +28,10 @@ export const SignUpForm = () => {
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   const [captchaReset, setCaptchaReset] = useState(0);
 
-  const onSubmit = (data: ParentChildSignupInput) => {
+  const onSubmit = (values: ParentChildSignupInput) => {
+    const data = withSignIn(values, mode);
     signup.mutate({ ...data, captcha_token: captchaToken }, {
-      onSuccess: () => setSubmitted({ parentEmail: data.parent_email }),
+      onSuccess: () => setSubmitted({ parentEmail: data.parent_email, childUsername: data.child_username }),
       // A token works once, so after a failed attempt the check runs again.
       onError: () => setCaptchaReset((n) => n + 1),
     });
@@ -39,7 +43,15 @@ export const SignUpForm = () => {
         <h4 className="text-lg font-semibold">Check your email</h4>
         <p className="text-sm text-muted">
           We sent a verification link to <strong>{submitted.parentEmail}</strong>. Click it to
-          activate your account — your child can log in right away with the password you set.
+          activate your account
+          {submitted.childUsername ? (
+            <>
+              . Then your child can sign in to the student app with the username{" "}
+              <strong>{submitted.childUsername}</strong> and the password you set.
+            </>
+          ) : (
+            " — your child can log in right away with the password you set."
+          )}
         </p>
       </div>
     );
@@ -95,16 +107,14 @@ export const SignUpForm = () => {
         registration={register("child_full_name")}
         errors={formState.errors.child_full_name}
       />
-      <FormInputs
-        label="Child's email"
-        type="email"
-        registration={register("child_email", {
-          required: "Required",
-          validate: (value) =>
-            value.toLowerCase() !== watch("parent_email")?.toLowerCase() ||
-            "Must be different from your email",
-        })}
-        errors={formState.errors.child_email}
+      <ChildSignInFields
+        mode={mode}
+        onModeChange={setMode}
+        registerUsername={(rules) => register("child_username", rules)}
+        registerEmail={(rules) => register("child_email", rules)}
+        usernameError={formState.errors.child_username}
+        emailError={formState.errors.child_email}
+        parentEmail={() => getValues("parent_email")}
       />
       <FormInputs
         label="Set a password for your child"

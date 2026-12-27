@@ -4,7 +4,9 @@ export interface ParentChildSignupInput {
   parent_email: string;
   parent_password: string;
   parent_full_name?: string;
-  child_email: string;
+  /** The child's own email, or a username for a child without one: exactly one of the two. */
+  child_email?: string;
+  child_username?: string;
   child_password: string;
   child_full_name?: string;
   relationship?: string;

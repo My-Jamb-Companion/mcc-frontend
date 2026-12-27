@@ -5,6 +5,8 @@ export interface ProfileUser {
   username: string;
   parentName: string;
   email: string;
+  /** A child whose parent set them up with a username: there is no email, and the username is fixed. */
+  signsInWithUsername?: boolean;
   /** ISO code of the phone number's country ("NG"); its dial code is looked up from the country list. */
   phoneCountry: string;
   phoneNumber: string;
