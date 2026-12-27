@@ -106,7 +106,7 @@ export const parseQuestionFile = async (file: File): Promise<ParseResult> => {
 
 export type TemplateKind = "general" | "practice" | "exercise" | "mock";
 
-export type TemplateSubject = "general" | "maths" | "physics";
+export type TemplateSubject = "general" | "maths" | "physics" | "yoruba";
 
 /**
  * The upload template. Endpoint: GET /admin/question-bank/template?format=xlsx|csv&kind=...&subject=...

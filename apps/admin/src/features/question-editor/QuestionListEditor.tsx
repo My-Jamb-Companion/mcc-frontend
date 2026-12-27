@@ -8,6 +8,7 @@ import BankTools from "@/src/features/question-bank/components/BankTools";
 import SaveToBankModal from "@/src/features/question-bank/components/SaveToBankModal";
 import {setSharedText, sharedWith} from "./bank";
 import {blankQuestion, CreatPracticeQuestionType, isMultiple, uid} from "./types";
+import AudioAttach from "@/src/features/audio-library/components/AudioAttach";
 
 function QuestionCard({
   question,
@@ -52,6 +53,10 @@ function QuestionCard({
     const newOptions = [...question.options];
     newOptions[optIndex] = {...newOptions[optIndex], text};
     updateField("options", newOptions);
+  }
+
+  function patchOption(optIndex: number, change: Partial<CreatPracticeQuestionType["options"][number]>) {
+    updateField("options", question.options.map((o, i) => (i === optIndex ? {...o, ...change} : o)));
   }
 
   function handleResponseChange(optIndex: number, response: string) {
@@ -210,6 +215,7 @@ function QuestionCard({
             placeholder="Write your question here..."
             inputClassName="rounded-xl px-4 h-14"
           />
+          <AudioAttach value={question.audioId} label={`question ${index + 1}`} onChange={(audioId) => updateField("audioId", audioId)} />
 
           <FormInputs
             type="textarea"
@@ -267,8 +273,12 @@ function QuestionCard({
                     </button>
                   </div>
 
+                  <div className="ml-14">
+                    <AudioAttach value={opt.audioId} label={`option ${letter}`} onChange={(audioId) => patchOption(optIdx, {audioId})} />
+                  </div>
+
                   {withResponses && (
-                    <div className="ml-14 mr-10">
+                    <div className="ml-14 mr-10 flex flex-col gap-1.5">
                       <textarea
                         value={opt.response ?? ""}
                         onChange={(e) => handleResponseChange(optIdx, e.target.value)}
@@ -278,6 +288,10 @@ function QuestionCard({
                         className={`w-full resize-none rounded-xl border px-4 py-2.5 text-sm outline-none focus:border-violet-400 ${
                           opt.isCorrect ? "border-green-200 bg-green-50/40" : "border-amber-200 bg-amber-50/40"
                         }`}
+                      />
+                      <AudioAttach
+                        value={opt.responseAudioId} label={`the response to option ${letter}`}
+                        onChange={(responseAudioId) => patchOption(optIdx, {responseAudioId})}
                       />
                     </div>
                   )}

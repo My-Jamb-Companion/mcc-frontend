@@ -1,4 +1,5 @@
 "use client";
+import ListenButtons from "@/src/features/components/audio/ListenButtons";
 
 import {useEffect, useMemo, useRef, useState} from "react";
 import {AnimatePresence, motion, Variants, Icon, confettiCelebrate, showError, BrainyMark} from "@mcc/ui";
@@ -393,6 +394,11 @@ export function CoursePractice({
               <motion.h3 layout variants={fadeUp} className="text-base font-bold text-gray-900 dark:text-white">
                 {currentQuestion.question_text}
               </motion.h3>
+              {currentQuestion.audio?.question && (
+                <div className="mt-3">
+                  <ListenButtons url={currentQuestion.audio.question} label="the question" size="lg" />
+                </div>
+              )}
               {currentQuestion.description && (
                 <motion.p layout variants={fadeUp} className="mt-1 text-sm text-subtle">
                   {currentQuestion.description}
@@ -451,7 +457,9 @@ export function CoursePractice({
                       optionStyle = "border-blue-600 bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400";
                     }
 
-                    return (
+                    const sound = currentQuestion.audio?.options?.[option];
+                    const responseSound = reviewMode ? graded?.audio?.responses?.[option] : undefined;
+                    const row = (
                       <motion.button
                         layout
                         variants={answerVariants}
@@ -493,6 +501,22 @@ export function CoursePractice({
                         {zone && !reviewMode && <KeyCap className="ml-auto mr-2">{String.fromCharCode(65 + index)}</KeyCap>}
                       </motion.button>
                     );
+                    if (!sound && !responseSound) return row;
+                    // The sound buttons sit beside the option, not in it, so hearing it does not choose it.
+                    return (
+                      <div key={option} className="flex flex-col gap-1.5">
+                        <div className="flex items-center gap-2">
+                          {row}
+                          {sound && <ListenButtons url={sound} label={`option ${String.fromCharCode(65 + index)}`} />}
+                        </div>
+                        {responseSound && (
+                          <div className="flex items-center gap-2 pl-12 text-xs text-muted">
+                            Hear the response
+                            <ListenButtons url={responseSound} label={`the response to option ${String.fromCharCode(65 + index)}`} />
+                          </div>
+                        )}
+                      </div>
+                    );
                   })}
                 </motion.div>
               )}
@@ -503,6 +527,7 @@ export function CoursePractice({
                   chosen={responsesForChosen(originalQuestion, currentAnswer, currentQuestion.correct_answers)}
                   correctAnswers={currentQuestion.correct_answers}
                   explanation={currentQuestion.explanation}
+                  responseAudio={currentQuestion.audio?.responses}
                 />
               )}
 

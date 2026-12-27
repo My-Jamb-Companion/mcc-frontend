@@ -26,6 +26,8 @@ export interface QuestionState {
   explanation: string | null;
   /** Practice: the author's response to the option last checked. */
   optionFeedback: string | null;
+  /** Practice: a recording of that response. */
+  optionFeedbackAudio?: string | null;
   /** Right first time, with no hint before it. */
   firstTry: boolean;
 }
@@ -56,6 +58,7 @@ export const afterCheck = (state: QuestionState, result: ApiCheckResult): Questi
   correctAnswer: result.correct_answer ?? state.correctAnswer,
   explanation: result.explanation ?? state.explanation,
   optionFeedback: result.option_feedback,
+  ...(result.option_feedback_audio || state.optionFeedbackAudio ? {optionFeedbackAudio: result.option_feedback_audio ?? null} : {}),
 });
 
 export const afterHint = (state: QuestionState, hint: ApiHint): QuestionState => ({

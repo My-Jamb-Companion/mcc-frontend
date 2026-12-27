@@ -156,6 +156,8 @@ export type FileRow = {
   /** Admin-authored lesson HTML (format === "HTML"). Mutually exclusive
    * with src/previewUrl -- a lesson is either media or text, never both. */
   content?: string;
+  /** Words and sentences to hear and repeat, shown with the lesson. */
+  phrases?: import("@/src/features/question-editor/types").Phrase[];
 };
 
 // Course structure strictly matching Step2 data models
@@ -247,6 +249,7 @@ export interface ApiLecturePayload {
   file_size_bytes?: number;
   duration_seconds?: number;
   thumbnail_url?: string;
+  phrases?: import("@/src/features/question-editor/types").ApiPhrase[] | null;
 }
 
 /** What kind of set a question belongs to. Practice and quiz questions are a
@@ -267,6 +270,7 @@ export interface ApiQuizQuestionPayload {
   set_name?: string | null;
   /** Practice only: the response for each option, aligned to `options` (null where none). */
   option_feedback?: (string | null)[] | null;
+  audio?: import("@/src/features/question-editor/types").ApiQuestionAudio | null;
 }
 
 /** Timer and passing score of one quiz set, matched to its questions by set_name. */

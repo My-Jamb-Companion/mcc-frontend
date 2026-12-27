@@ -4,7 +4,7 @@ import {useState} from "react";
 import {Modal, showError, showSuccess} from "@mcc/ui";
 import QuestionListEditor from "@/src/features/question-editor/QuestionListEditor";
 import {ApiBankQuestion, fromBankQuestion, questionProblem, toBankQuestion} from "@/src/features/question-editor/bank";
-import {blankQuestion, CreatPracticeQuestionType, optionResponses} from "@/src/features/question-editor/types";
+import {blankQuestion, CreatPracticeQuestionType, optionResponses, questionAudio} from "@/src/features/question-editor/types";
 import {useCreateBankQuestion, useUpdateBankQuestion} from "../hooks/useQuestionBank";
 import {getApiErrorMessage} from "../services/questionBank.service";
 import ClassificationFields, {Classification, toClassificationPayload} from "./ClassificationFields";
@@ -44,6 +44,7 @@ function Form({existing, onClose}: {existing: ApiBankQuestion | null; onClose: (
             description: base.description ?? "",
             explanation: base.explanation ?? "",
             option_feedback: optionResponses(question),
+            audio: questionAudio(question) ?? {question: null, options: [], responses: []},
             subject_id: classification.subject_id || null,
             topic: classification.topic.trim() || null,
             difficulty: classification.difficulty || null,

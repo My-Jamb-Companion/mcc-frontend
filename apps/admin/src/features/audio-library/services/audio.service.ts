@@ -65,3 +65,7 @@ export const getAudioUsage = async (id: string): Promise<{used_in: number; place
 export const deleteAudio = async (id: string, force: boolean): Promise<void> => {
   await apiClient.delete(`/admin/audio/${id}`, {params: force ? {force: true} : undefined});
 };
+
+/** Endpoint: POST /admin/audio/lookup -- the recordings with these ids that still exist. */
+export const lookupAudio = async (ids: string[]): Promise<ApiAudioFile[]> =>
+  (await apiClient.post<{data: {items: ApiAudioFile[]}}>("/admin/audio/lookup", {ids})).data.data.items;

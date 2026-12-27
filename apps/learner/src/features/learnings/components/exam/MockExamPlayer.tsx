@@ -1,4 +1,5 @@
 "use client";
+import ListenButtons from "@/src/features/components/audio/ListenButtons";
 import {useCallback, useEffect, useMemo, useRef, useState} from "react";
 import {ConfirmModal, Icon, showError} from "@mcc/ui";
 import {extractApiError} from "@mcc/api";
@@ -278,6 +279,11 @@ export default function MockExamPlayer({session, onFinished}: MockExamPlayerProp
 
           <QuestionContext instruction={question.instruction} passage={question.passage} />
           <h3 className="text-base font-bold"><MarkedText text={question.question_text} /></h3>
+          {question.audio?.question && (
+            <div className="mt-3">
+              <ListenButtons url={question.audio.question} label="the question" size="lg" />
+            </div>
+          )}
           {question.description && <p className="mt-1 text-sm text-subtle">{question.description}</p>}
           {multiple && <p className="mt-2 text-xs font-semibold text-subtle">Choose all that apply.</p>}
 
@@ -287,7 +293,8 @@ export default function MockExamPlayer({session, onFinished}: MockExamPlayerProp
           <div className="mt-5 flex flex-col gap-3" role="group" aria-label="Answers">
             {question.options.map((option, i) => {
               const selected = isPicked(option);
-              return (
+              const sound = question.audio?.options?.[option];
+              const row = (
                 <button
                   key={option}
                   type="button"
@@ -304,6 +311,14 @@ export default function MockExamPlayer({session, onFinished}: MockExamPlayerProp
                   </span>
                   <span className="text-sm font-medium"><MarkedText text={option} /></span>
                 </button>
+              );
+              return sound ? (
+                <div key={option} className="flex items-center gap-2">
+                  {row}
+                  <ListenButtons url={sound} label={`option ${String.fromCharCode(65 + i)}`} />
+                </div>
+              ) : (
+                row
               );
             })}
           </div>

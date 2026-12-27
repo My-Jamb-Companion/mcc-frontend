@@ -154,10 +154,16 @@ export default function UploadQuestionsModal({
                 Physics template (Excel)
               </button>
             )}
+            {!inBank && (
+              <button type="button" onClick={() => template("xlsx", "yoruba")} className={link}>
+                <Icon icon="lucide:download" size={14} />
+                Yoruba template (Excel)
+              </button>
+            )}
           </div>
           {!inBank && (
             <p className="mt-2 text-xs text-gray-500">
-              The maths and physics templates have worked examples and a guide to typing that subject.
+              The maths, physics and Yoruba templates have worked examples and a guide to typing that subject. To add sound, upload the recordings to the audio library first and put their file names in the audio columns.
             </p>
           )}
         </div>
@@ -243,6 +249,11 @@ export default function UploadQuestionsModal({
                         {q.instruction ? "directions" : ""}
                         {q.instruction && q.passage ? " and " : ""}
                         {q.passage ? `a passage (${q.passage.length.toLocaleString()} characters)` : ""}
+                      </p>
+                    )}
+                    {q.audio && (
+                      <p className="mt-0.5 text-xs text-violet-700">
+                        {[q.audio.question, ...(q.audio.options ?? []), ...(q.audio.responses ?? [])].filter(Boolean).length} recording(s) attached
                       </p>
                     )}
                     {(q.subject_name || q.topic || q.difficulty) && (

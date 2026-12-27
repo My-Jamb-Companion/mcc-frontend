@@ -1,4 +1,6 @@
-import {hasResponses, optionResponses} from "@/src/features/question-editor/types";
+import {
+  hasResponses, optionResponses, questionAudio, toApiPhrases, type ApiPhrase, type ApiQuestionAudio,
+} from "@/src/features/question-editor/types";
 import {CreatPracticeQuestionType} from "../components/CreateProgramSteps/PracticeQuestions";
 import {FileRow} from "../components/CreateProgramSteps/LessonsCreate";
 import {Leaf, MakeModule, SubTopic, Topic} from "../components/CreateProgramSteps/Step2";
@@ -21,6 +23,8 @@ export interface ApiQuestionPayload {
   explanation?: string;
   /** Practice and Exercise: the response for each option, aligned to `options` (null where none). */
   option_feedback?: (string | null)[];
+  /** Recordings for the question, its options and responses. */
+  audio?: ApiQuestionAudio;
   /** Practice only: the name of the practice set the question belongs to (none: the default set, "Practice"). */
   set_name?: string;
   /** A mock exam's own questions: directions and a reading passage. */
@@ -38,6 +42,8 @@ export interface ApiLecturePayload {
   content?: string;
   video_url?: string;
   file_size_bytes?: number;
+  /** Words and sentences to hear and repeat. */
+  phrases?: ApiPhrase[];
 }
 
 export interface ApiModulePayload {
@@ -89,6 +95,7 @@ export function toApiQuestion(q: CreatPracticeQuestionType, practice = false): A
     explanation: q.explanation || undefined,
     // Responses are kept for Practice and Exercise questions.
     ...(practice && hasResponses(q) ? {option_feedback: optionResponses(q)} : {}),
+    ...(questionAudio(q, practice) ? {audio: questionAudio(q, practice)} : {}),
     ...(q.instruction?.trim() ? {instruction: q.instruction.trim()} : {}),
     ...(q.passage?.trim() ? {passage: q.passage.trim()} : {}),
     ...(q.topic?.trim() ? {topic: q.topic.trim()} : {}),
@@ -133,6 +140,7 @@ function toApiLecture(file: FileRow): ApiLecturePayload {
     title: file.title,
     content: file.content || undefined,
     video_url: lectureUrl(file),
+    ...(toApiPhrases(file.phrases) ? {phrases: toApiPhrases(file.phrases)} : {}),
     file_size_bytes: file.fileSizeBytes ?? file.file?.size ?? undefined,
   };
 }

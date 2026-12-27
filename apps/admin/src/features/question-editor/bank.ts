@@ -1,4 +1,7 @@
-import {CreatPracticeQuestionType, hasResponses, isMultiple, optionResponses, uid} from "./types";
+import {
+  CreatPracticeQuestionType, hasResponses, isMultiple, optionAudio, optionResponses, questionAudio, uid,
+  type ApiQuestionAudio,
+} from "./types";
 
 /** A question as the Question Bank API sends and takes it. */
 export interface BankQuestionPayload {
@@ -9,6 +12,7 @@ export interface BankQuestionPayload {
   correct_answers: string[];
   explanation?: string;
   option_feedback?: (string | null)[];
+  audio?: ApiQuestionAudio | null;
 }
 
 export interface ApiBankQuestion
@@ -33,6 +37,7 @@ export interface ParsedQuestion extends Omit<BankQuestionPayload, "description" 
   row: number;
   explanation: string | null;
   option_feedback: (string | null)[] | null;
+  audio?: ApiQuestionAudio | null;
   subject_id: string | null;
   subject_name: string | null;
   topic: string | null;
@@ -63,6 +68,7 @@ export type CopyableQuestion = Pick<BankQuestionPayload, "question_text" | "ques
   instruction?: string | null;
   passage?: string | null;
   topic?: string | null;
+  audio?: ApiQuestionAudio | null;
 };
 
 const norm = (s: string) => s.trim().replace(/\s+/g, " ").toLowerCase();
@@ -93,6 +99,7 @@ export function toBankQuestion(q: CreatPracticeQuestionType): BankQuestionPayloa
     correct_answers: q.options.filter((o) => o.isCorrect).map((o) => o.text.trim()),
     ...(q.explanation?.trim() ? {explanation: q.explanation.trim()} : {}),
     ...(hasResponses(q) ? {option_feedback: optionResponses(q)} : {}),
+    ...(questionAudio(q) ? {audio: questionAudio(q)} : {}),
   };
 }
 
@@ -112,9 +119,10 @@ export function fromBankQuestion(b: CopyableQuestion, withResponses: boolean, wi
     description: b.description ?? undefined,
     options: b.options.map((text, i) => {
       const response = withResponses ? b.option_feedback?.[i]?.trim() : undefined;
-      return {id: uid(), text, isCorrect: correct.has(norm(text)), ...(response ? {response} : {})};
+      return {id: uid(), text, isCorrect: correct.has(norm(text)), ...(response ? {response} : {}), ...optionAudio(b.audio, i, withResponses)};
     }),
     explanation: b.explanation ?? undefined,
+    ...(b.audio?.question ? {audioId: b.audio.question} : {}),
   };
 }
 
@@ -183,6 +191,7 @@ export function parsedToBankPayload(p: ParsedQuestion): BankQuestionPayload & {
     correct_answers: p.correct_answers,
     ...(p.explanation ? {explanation: p.explanation} : {}),
     ...(p.option_feedback ? {option_feedback: p.option_feedback} : {}),
+    ...(p.audio ? {audio: p.audio} : {}),
     ...(p.subject_id ? {subject_id: p.subject_id} : {}),
     ...(p.topic ? {topic: p.topic} : {}),
     ...(p.difficulty ? {difficulty: p.difficulty} : {}),

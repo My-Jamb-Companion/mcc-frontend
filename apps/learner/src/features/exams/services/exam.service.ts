@@ -1,3 +1,4 @@
+import type {PlayableAudio, PlayablePhrase} from "@/src/features/components/audio/types";
 import {apiClient, whenSessionReady} from "@mcc/api";
 import type {ApiGamificationUpdate, ApiProgressUpdate} from "@/src/features/rewards/services/rewards.service";
 import type {ApiLessonCompleted, ApiLessonProgress} from "@/src/features/courses/services/course.service";
@@ -57,6 +58,7 @@ export interface RegisterResult {
 // --- Content tree (topic -> sub-topic -> module -> lecture) ----------------
 
 export interface ApiExamLecture {
+  phrases?: PlayablePhrase[];
   lecture_id: string;
   title: string;
   video_url: string | null;
@@ -139,6 +141,7 @@ export const updateProgramProgress = async (
 export type AssessmentMode = "practice" | "exercise";
 
 export interface ApiAssessmentQuestion {
+  audio?: PlayableAudio;
   question_id: string;
   question_text: string;
   description?: string | null;
@@ -165,6 +168,8 @@ export interface ApiAssessmentSession {
 }
 
 export interface ApiCheckResult {
+  /** Practice: a recording of the response to the option picked. */
+  option_feedback_audio?: string | null;
   is_correct: boolean;
   attempt_no: number;
   /** Right on the first answer with no hint taken: what counts as mastery. */
@@ -202,6 +207,7 @@ export interface ApiGradedAnswer {
   explanation: string | null;
   feedback: string | null;
   /** The author's response to each option, for review. */
+  audio?: PlayableAudio;
   option_feedback?: (string | null)[] | null;
   attempts?: number | null;
   hints_used?: number | null;
@@ -450,6 +456,7 @@ export interface ApiMockPaperInfo {
 }
 
 export interface ApiMockQuestion {
+  audio?: PlayableAudio;
   question_id: string;
   question_text: string;
   description: string | null;
@@ -480,6 +487,7 @@ export interface ApiMockSession {
 }
 
 export interface ApiMockReviewRow {
+  audio?: PlayableAudio;
   question_id: string;
   question_text: string;
   instruction?: string | null;

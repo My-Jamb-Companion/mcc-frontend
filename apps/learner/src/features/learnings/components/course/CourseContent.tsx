@@ -1,4 +1,5 @@
 "use client";
+import PhraseList from "@/src/features/components/audio/PhraseList";
 
 import {useCallback, useMemo, useState, useEffect, useSyncExternalStore} from "react";
 import {useQueryClient} from "@tanstack/react-query";
@@ -385,6 +386,12 @@ export default function CourseContent({
               />
             )}
           </div>
+
+          {!activeQuizModuleId && !activeExercise && !activeQuizSet && activeLesson && !activeLesson.locked && !!activeLesson.phrases?.length && (
+            <div className="mt-4">
+              <PhraseList key={activeLesson.id} phrases={activeLesson.phrases} />
+            </div>
+          )}
 
           {!activeQuizModuleId && !activeExercise && !activeQuizSet && activeLesson && !activeLesson.locked && kind !== "html" && (
             <div className="mt-4 flex items-center justify-end px-1">

@@ -99,6 +99,7 @@ export const listExamPrograms = async (
 export interface ApiExamQuestion {
   /** Practice only: the response for each option, aligned to `options` (null where none). */
   option_feedback?: (string | null)[] | null;
+  audio?: import("@/src/features/question-editor/types").ApiQuestionAudio | null;
   question_id: string;
   question_text: string;
   description: string | null;
@@ -126,6 +127,7 @@ export interface ApiExamLecture {
   title: string;
   video_url: string;
   content?: string | null;
+  phrases?: import("@/src/features/question-editor/types").ApiPhrase[] | null;
   file_size_bytes: number;
   order_index: number;
   created_at: string;

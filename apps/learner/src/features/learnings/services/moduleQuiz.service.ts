@@ -1,3 +1,4 @@
+import type {PlayableAudio} from "@/src/features/components/audio/types";
 import type {ApiGamificationUpdate} from "@/src/features/rewards/services/rewards.service";
 import {apiClient} from "@mcc/api";
 
@@ -13,6 +14,7 @@ export interface ApiModuleQuestion {
   order_index: number;
   /** Practice only: the teacher's response for each option, aligned to `options`. */
   option_feedback?: (string | null)[] | null;
+  audio?: PlayableAudio;
 }
 
 export interface ApiModuleGradedAnswer {
@@ -25,6 +27,7 @@ export interface ApiModuleGradedAnswer {
   explanation?: string | null;
   /** The author's response to each option, aligned to the question's own option order: for review after submitting. */
   option_feedback?: (string | null)[] | null;
+  audio?: PlayableAudio;
 }
 
 export interface ApiModuleQuizResult {

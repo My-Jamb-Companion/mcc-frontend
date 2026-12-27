@@ -1,3 +1,4 @@
+import PhrasesButton from "@/src/features/audio-library/components/PhrasesButton";
 import {useEffect, useRef, useState} from "react";
 import {ConfirmModal, Icon, Modal} from "@mcc/ui";
 import {InlineRename} from "./Step2";
@@ -50,6 +51,7 @@ function FileRowItem({
   onRename,
   onRetry,
   onEditContent,
+  onPhrases,
   index,
   count,
   onMove,
@@ -60,6 +62,7 @@ function FileRowItem({
   onRename?: (id: string, newTitle: string) => void;
   onRetry?: (id: string) => void;
   onEditContent?: (id: string) => void;
+  onPhrases?: (phrases: NonNullable<FileRow["phrases"]>) => void;
   index: number;
   count: number;
   /** Move this lesson to a new position in the list. */
@@ -161,6 +164,7 @@ function FileRowItem({
           {file.progress}%
         </span>
       )}
+      {!uploading && onPhrases && <PhrasesButton lessonTitle={file.title} phrases={file.phrases} onChange={onPhrases} />}
       <button
         type="button"
         onClick={() => onRemove?.(file.id)}
@@ -394,6 +398,7 @@ export default function LessonsCreate({
           onRename={handleRenameFile}
           onRetry={retryUpload}
           onEditContent={openExistingContentEditor}
+          onPhrases={(phrases) => onFilesChange(files.map((f) => (f.id === file.id ? {...f, phrases} : f)))}
           count={displayFiles.length}
           onMove={(to) => handleMove(index, to)}
         />

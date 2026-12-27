@@ -59,6 +59,7 @@ export function interpretZoneKey(event: KeyLike, state: {optionCount: number; he
   const element = tag(event.target);
   if (event.key === "Enter") {
     if (element === "TEXTAREA" || element === "SELECT" || isEditable(event.target)) return null;
+    if ((event.target as HTMLElement | null)?.dataset?.audio !== undefined) return null; // the button's own press
     return {type: "primary"};
   }
   if (element === "INPUT" || element === "TEXTAREA" || element === "SELECT" || isEditable(event.target)) return null;

@@ -1,3 +1,4 @@
+import ListenButtons from "@/src/features/components/audio/ListenButtons";
 import {Icon} from "@mcc/ui";
 import type {ChosenResponse} from "../helper/practiceFeedback";
 
@@ -11,7 +12,10 @@ export default function PracticeFeedbackCard({
   chosen,
   correctAnswers,
   explanation,
+  responseAudio,
 }: {
+  /** Recordings of the responses, keyed by the option's text. */
+  responseAudio?: Record<string, string>;
   correct: boolean;
   chosen: ChosenResponse[];
   correctAnswers: string[];
@@ -32,7 +36,12 @@ export default function PracticeFeedbackCard({
       {chosen.map((c) => (
         <div key={c.option} className="mb-2 text-sm leading-relaxed">
           {chosen.length > 1 && <p className="font-semibold">{c.option}</p>}
-          {c.response ? <p>{c.response}</p> : chosen.length === 1 ? null : <p className="opacity-70">No response written.</p>}
+          {c.response ? <p>{c.response}</p> : chosen.length === 1 || responseAudio?.[c.option] ? null : <p className="opacity-70">No response written.</p>}
+          {responseAudio?.[c.option] && (
+            <div className="mt-2">
+              <ListenButtons url={responseAudio[c.option]} label={`the response to ${c.option}`} />
+            </div>
+          )}
         </div>
       ))}
 

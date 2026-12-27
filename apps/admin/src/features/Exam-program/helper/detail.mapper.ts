@@ -17,6 +17,7 @@ import {
   CreatPracticeQuestionType,
 } from "../components/CreateProgramSteps/PracticeQuestions";
 import {fromApiLevel} from "./helper";
+import {fromApiPhrases, optionAudio} from "@/src/features/question-editor/types";
 import {groupByName} from "./practiceSets";
 import {isPdfUrl, isYouTubeUrl} from "@/src/features/courses/helper/video";
 
@@ -43,8 +44,10 @@ export function toUiQuestion(q: ApiExamQuestion): CreatPracticeQuestionType {
       isCorrect: correctSet.has(text),
       // The API sends each option's response for Practice and Exercise questions.
       ...(q.option_feedback?.[i] ? {response: q.option_feedback[i] as string} : {}),
+      ...optionAudio(q.audio, i),
     })),
     explanation: q.explanation ?? undefined,
+    ...(q.audio?.question ? {audioId: q.audio.question} : {}),
   };
 }
 
@@ -67,6 +70,7 @@ function toUiLecture(lecture: ApiExamModule["lectures"][number]): FileRow {
     src: lecture.video_url,
     previewUrl: lecture.video_url,
     content: lecture.content ?? undefined,
+    phrases: fromApiPhrases(lecture.phrases),
   };
 }
 

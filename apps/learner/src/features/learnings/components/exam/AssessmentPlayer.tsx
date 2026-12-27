@@ -1,4 +1,5 @@
 "use client";
+import ListenButtons from "@/src/features/components/audio/ListenButtons";
 import {useEffect, useRef, useState} from "react";
 import {Icon, confettiCelebrate, motion, showError} from "@mcc/ui";
 import {extractApiError} from "@mcc/api";
@@ -290,6 +291,11 @@ export default function AssessmentPlayer({session, onDone, onRestart, onOpenLect
 
       <div className="p-6">
         <h3 className="text-base font-bold">{question.question_text}</h3>
+        {question.audio?.question && (
+          <div className="mt-3">
+            <ListenButtons url={question.audio.question} label="the question" size="lg" />
+          </div>
+        )}
         {question.description && <p className="mt-1 text-sm text-subtle">{question.description}</p>}
         {multiple && <p className="mt-1 text-xs font-medium text-blue-600">Select all that apply.</p>}
 
@@ -310,7 +316,8 @@ export default function AssessmentPlayer({session, onDone, onRestart, onOpenLect
             if (isRight) style = "border-success bg-success/10 text-success";
             else if (isMiss) style = "border-amber-500 bg-amber-50 text-amber-700";
             else if (selected) style = "border-primary bg-primary/5 text-primary";
-            return (
+            const sound = question.audio?.options?.[option];
+            const row = (
               <button
                 key={option}
                 type="button"
@@ -327,6 +334,15 @@ export default function AssessmentPlayer({session, onDone, onRestart, onOpenLect
                 <span className="text-sm font-medium">{option}</span>
                 {zone && <KeyCap className="ml-auto">{String.fromCharCode(65 + i)}</KeyCap>}
               </button>
+            );
+            // Beside the option, not in it, so hearing it does not choose it.
+            return sound ? (
+              <div key={option} className="flex items-center gap-2">
+                {row}
+                <ListenButtons url={sound} label={`option ${String.fromCharCode(65 + i)}`} />
+              </div>
+            ) : (
+              row
             );
           })}
         </motion.div>
@@ -349,6 +365,7 @@ export default function AssessmentPlayer({session, onDone, onRestart, onOpenLect
               Not quite. Give it another try!
             </p>
             {state.optionFeedback && <p className="mt-2 text-sm leading-relaxed">{state.optionFeedback}</p>}
+            {state.optionFeedbackAudio && <div className="mt-2"><ListenButtons url={state.optionFeedbackAudio} label="the response" /></div>}
           </div>
         )}
 
@@ -359,6 +376,7 @@ export default function AssessmentPlayer({session, onDone, onRestart, onOpenLect
               {state.firstTry ? "That's right!" : "Good one! Great that you stuck with it."}
             </p>
             {state.optionFeedback && <p className="mt-2 text-sm leading-relaxed">{state.optionFeedback}</p>}
+            {state.optionFeedbackAudio && <div className="mt-2"><ListenButtons url={state.optionFeedbackAudio} label="the response" /></div>}
             {state.explanation && <p className="mt-2 text-sm leading-relaxed opacity-90">{state.explanation}</p>}
           </div>
         )}
