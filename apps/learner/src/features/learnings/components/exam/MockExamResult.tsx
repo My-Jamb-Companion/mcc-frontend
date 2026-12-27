@@ -1,4 +1,5 @@
 "use client";
+import ListenButtons from "@/src/features/components/audio/ListenButtons";
 import {useMemo, useState} from "react";
 import {Icon, showError, BrainyMark} from "@mcc/ui";
 import {extractApiError} from "@mcc/api";
@@ -164,6 +165,7 @@ function ReviewItem({row, number, samePassageAsAbove}: {row: ApiMockResult["resu
         <span>{number}. <MarkedText text={row.question_text} /></span>
         {row.flagged && <Icon icon="ph:flag-fill" size={14} className="mt-0.5 shrink-0 text-amber-500" />}
       </p>
+      {row.audio?.question && <div className="mt-2"><ListenButtons url={row.audio.question} label={`question ${number}`} /></div>}
       <ul className="mt-3 flex flex-col gap-2">
         {row.options.map((option, i) => {
           const right = isRightOption(row.correct_answer, option);
@@ -180,6 +182,14 @@ function ReviewItem({row, number, samePassageAsAbove}: {row: ApiMockResult["resu
                 {yours && right && <span className="text-xs font-semibold text-success">You picked this</span>}
               </p>
               {response && <p className="mt-1 text-xs leading-relaxed text-subtle">{response}</p>}
+              {row.audio?.options?.[option] && (
+                <div className="mt-2"><ListenButtons url={row.audio.options[option]} label={`question ${number}, option ${String.fromCharCode(65 + i)}`} /></div>
+              )}
+              {row.audio?.responses?.[option] && (
+                <div className="mt-2 flex items-center gap-2 text-xs text-subtle">
+                  Response <ListenButtons url={row.audio.responses[option]} label={`question ${number}, response ${String.fromCharCode(65 + i)}`} />
+                </div>
+              )}
             </li>
           );
         })}

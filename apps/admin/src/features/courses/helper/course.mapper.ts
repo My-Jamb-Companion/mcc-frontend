@@ -1,4 +1,6 @@
-import {hasResponses, optionResponses} from "@/src/features/question-editor/types";
+import {
+  fromApiPhrases, hasResponses, optionAudio, optionResponses, questionAudio, toApiPhrases,
+} from "@/src/features/question-editor/types";
 import {
   AdditionalCourseTypes,
   ApiCourseDetail,
@@ -105,6 +107,7 @@ export function serializeModulesPayload(topics: Topic[]): ApiModulePayload[] {
       file_size_bytes: lesson.fileSizeBytes ?? lesson.file?.size ?? undefined,
       duration_seconds: lesson.duration ?? undefined,
       thumbnail_url: lesson.thumbnailUrl || undefined,
+      ...(toApiPhrases(lesson.phrases) ? {phrases: toApiPhrases(lesson.phrases)} : {}),
     }));
 
     // 2. Extract every question set -- quiz, practice and exercise -- in the
@@ -126,6 +129,7 @@ export function serializeModulesPayload(topics: Topic[]): ApiModulePayload[] {
         set_name: setName?.trim() || undefined,
         // Each option's response: Practice shows it as the student answers, an Exercise or Test after they submit.
         ...(hasResponses(q) ? {option_feedback: optionResponses(q)} : {}),
+        ...(questionAudio(q) ? {audio: questionAudio(q)} : {}),
       }));
     });
 
@@ -195,6 +199,7 @@ export function deserializeModulesPayload(
         thumbnailUrl: lec.thumbnail_url,
         duration: lec.duration_seconds,
         content: lec.content,
+        phrases: fromApiPhrases(lec.phrases),
       }),
     );
 
@@ -219,6 +224,7 @@ export function deserializeModulesPayload(
         text: optText,
         isCorrect: correctSet.has(optText),
         ...(q.option_feedback?.[i] ? {response: q.option_feedback[i] as string} : {}),
+        ...optionAudio(q.audio, i),
       }));
       const question: CreatPracticeQuestionType = {
         id: uid(),
@@ -227,6 +233,7 @@ export function deserializeModulesPayload(
         description: q.description,
         options,
         explanation: q.explanation,
+        ...(q.audio?.question ? {audioId: q.audio.question} : {}),
       };
       const existing = sets.get(key);
       if (existing) existing.questions.push(question);

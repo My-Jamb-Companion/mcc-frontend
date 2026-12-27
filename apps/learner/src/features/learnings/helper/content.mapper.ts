@@ -1,3 +1,4 @@
+import type {PlayablePhrase} from "@/src/features/components/audio/types";
 import {ApiCourseContentRow} from "@/src/features/courses/services/course.service";
 import {youTubeEmbedUrl} from "./video";
 
@@ -18,6 +19,7 @@ export interface Lesson {
   format: string | null;
   /** Admin-authored lesson HTML. Mutually exclusive with videoUrl -- a
    * lesson is either media or text, never both. */
+  phrases?: PlayablePhrase[];
   content: string | null;
   /** True when the free-course daily limit has this lesson's module closed today: it has no video or text to show. */
   locked: boolean;
@@ -104,6 +106,7 @@ export function groupContentRows(rows: ApiCourseContentRow[]): Module[] {
       thumbnailUrl: row.thumbnail_url ?? null,
       format: row.file_format ?? null,
       content: row.content ?? null,
+      ...(row.phrases?.length ? {phrases: row.phrases} : {}),
       locked: row.locked ?? false,
     });
   }

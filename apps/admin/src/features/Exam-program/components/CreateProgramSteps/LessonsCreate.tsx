@@ -1,3 +1,4 @@
+import PhrasesButton from "@/src/features/audio-library/components/PhrasesButton";
 import {useEffect, useRef, useState} from "react";
 import {ConfirmModal, Icon, Modal} from "@mcc/ui";
 import {InlineRename} from "./Step2";
@@ -22,6 +23,8 @@ export type FileRow = {
   /** Admin-authored lesson HTML (format === "HTML"). Mutually exclusive
    * with src/previewUrl -- a lesson is either media or text, never both. */
   content?: string;
+  /** Words and sentences to hear and repeat, shown with the lesson. */
+  phrases?: import("@/src/features/question-editor/types").Phrase[];
 };
 
 const YOUTUBE_FORMAT = "YOUTUBE";
@@ -49,6 +52,7 @@ function FileRowItem({
   onRename,
   onRetry,
   onEditContent,
+  onPhrases,
   index,
   count,
   onMove,
@@ -59,6 +63,7 @@ function FileRowItem({
   onRename?: (id: string, newTitle: string) => void;
   onRetry?: (id: string) => void;
   onEditContent?: (id: string) => void;
+  onPhrases?: (phrases: NonNullable<FileRow["phrases"]>) => void;
   index: number;
   count: number;
   /** Move this lesson to a new position in the list. */
@@ -147,6 +152,7 @@ function FileRowItem({
           {file.progress}%
         </span>
       )}
+      {!uploading && onPhrases && <PhrasesButton lessonTitle={file.title} phrases={file.phrases} onChange={onPhrases} />}
       <button
         type="button"
         onClick={() => onRemove?.(file.id)}
@@ -357,6 +363,7 @@ export default function LessonsCreate({
           onRemove={(id) => setRemoving(files.find((f) => f.id === id) ?? null)}
           onRename={handleRenameFile}
           onEditContent={openExistingContentEditor}
+          onPhrases={(phrases) => onFilesChange(files.map((f) => (f.id === file.id ? {...f, phrases} : f)))}
           count={displayFiles.length}
           onMove={(to) => handleMove(index, to)}
         />

@@ -1,4 +1,5 @@
 "use client";
+import PhraseList from "@/src/features/components/audio/PhraseList";
 import {useEffect, useMemo, useState} from "react";
 import Link from "next/link";
 import {useSearchParams} from "next/navigation";
@@ -332,6 +333,11 @@ export default function ExamProgramContent({programId, program}: ExamProgramCont
               src={activeLecture.video_url ?? undefined}
               onEnded={() => finishLecture(activeLecture.lecture_id)}
             />
+          )}
+          {!session && !viewingGrades && !!activeLecture?.phrases?.length && (
+            <div className="mt-4">
+              <PhraseList key={activeLecture.lecture_id} phrases={activeLecture.phrases} />
+            </div>
           )}
 
           {!session && activeLecture && !activeLecture.content && (
