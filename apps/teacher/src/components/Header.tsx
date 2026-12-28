@@ -11,6 +11,7 @@ const LINKS = [
   { href: "/dashboard", label: "Sessions" },
   { href: "/profile", label: "Public profile" },
   { href: "/availability", label: "Availability" },
+  { href: "/recordings", label: "Recordings" },
   { href: "/messages", label: "Messages" },
   { href: "/community", label: "Community" },
   { href: "/support", label: "SmartLearnersHQ team" },
