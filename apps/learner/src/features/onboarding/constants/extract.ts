@@ -29,6 +29,10 @@ export function extractDefaults(
       }
     }
 
+    if (step.inputType === "long-text") {
+      defaults[step.fieldId] = "";
+    }
+
     if (step.inputType === "course-select") {
       defaults[step.fieldId] = [];
     }

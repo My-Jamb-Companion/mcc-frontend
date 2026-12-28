@@ -48,7 +48,7 @@ export function StepNavigation({
         : [currentStep.fieldId];
     }
 
-    if (currentStep.inputType === "course-select") {
+    if (currentStep.inputType === "course-select" || currentStep.inputType === "long-text") {
       fields = [currentStep.fieldId];
     }
 
@@ -76,7 +76,7 @@ export function StepNavigation({
         }
         if (hasFixedName && f.id === "nickname") return true;
         if (f.validation?.required) {
-          return values[f.id];
+          return Boolean(String(values[f.id] ?? "").trim());
         }
         return true;
       });
@@ -84,12 +84,16 @@ export function StepNavigation({
 
     if (currentStep.inputType === "tile-multi") {
       const selected: string[] = values[currentStep.fieldId] || [];
-      if (selected.length === 0) return false;
+      if (selected.length === 0) return Boolean(currentStep.optional);
       if (currentStep.otherFieldId && selected.includes("other")) {
         const otherText: string = values[currentStep.otherFieldId] || "";
         return otherText.trim().length > 0;
       }
       return true;
+    }
+
+    if (currentStep.inputType === "long-text") {
+      return !currentStep.validation.required || Boolean(String(values[currentStep.fieldId] ?? "").trim());
     }
 
     if (currentStep.inputType === "course-select") {

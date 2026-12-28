@@ -29,7 +29,8 @@ interface TagBreakdownChartProps {
   items: {key: string; count: number}[];
   labelFor: (key: string) => string;
   totalRespondents: number;
-  totalUsers: number;
+  /** Leave out when there is no sensible total to compare with. */
+  totalUsers?: number;
   isLoading: boolean;
   emptyMessage: string;
 }
@@ -51,7 +52,7 @@ export default function TagBreakdownChart({
     .map((i) => ({key: i.key, label: labelFor(i.key), count: i.count}))
     .sort((a, b) => b.count - a.count);
 
-  const responseRate = totalUsers > 0 ? Math.round((totalRespondents / totalUsers) * 100) : 0;
+  const responseRate = totalUsers ? Math.round((totalRespondents / totalUsers) * 100) : 0;
 
   return (
     <div className="rounded-2xl border border-neutral-100 bg-white px-4 py-6">
@@ -59,7 +60,9 @@ export default function TagBreakdownChart({
         <h3 className="text-lg font-semibold text-neutral-900">{title}</h3>
         {!isLoading && (
           <p className="text-sm text-neutral-500">
-            {totalRespondents} of {totalUsers} users answered ({responseRate}%)
+            {totalUsers === undefined
+              ? `${totalRespondents} answered`
+              : `${totalRespondents} of ${totalUsers} users answered (${responseRate}%)`}
           </p>
         )}
       </div>

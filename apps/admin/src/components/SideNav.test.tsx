@@ -128,3 +128,17 @@ describe("SideNav: what each admin can open", () => {
     expect(screen.queryByText("QA testers")).toBeNull();
   });
 });
+
+describe("SideNav: the onboarding form", () => {
+  it.each([
+    [true, 1],
+    [false, 0],
+  ])("is listed under Students for a super admin only (super: %s)", (isSuper, shown) => {
+    m.access = {is_super: isSuper, permissions: {students: "manage"}};
+    window.localStorage.setItem(SIDEBAR_STORAGE_KEY, "1");
+    render(<SideNav />);
+    fireEvent.click(screen.getByRole("button", {name: "Students"}));
+    expect(screen.getByRole("link", {name: "Active Students"})).toBeInTheDocument();
+    expect(screen.queryAllByRole("link", {name: "Onboarding form"})).toHaveLength(shown);
+  });
+});

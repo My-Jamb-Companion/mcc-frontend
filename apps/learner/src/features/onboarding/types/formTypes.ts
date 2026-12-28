@@ -46,6 +46,7 @@ export type SelectField = BaseField & {
   inputType: "select";
   options: Option[];
   default?: string;
+  placeholder?: string;
 };
 
 /** Date of birth. Not shown when a parent already recorded it. */
@@ -79,6 +80,19 @@ export type TileMultiStep = {
   /** When set, selecting the "other" option opens a required text field
    * bound to this field id (e.g. "referralOther"). */
   otherFieldId?: string;
+  /** Only one choice can be picked. */
+  single?: boolean;
+  /** Can be skipped. */
+  optional?: boolean;
+};
+
+/** A screen with one typed answer. */
+export type TextStep = {
+  id: string;
+  inputType: "long-text";
+  fieldId: string;
+  question: string;
+  validation: Validation;
 };
 
 export type CourseSelectStep = {
@@ -90,7 +104,7 @@ export type CourseSelectStep = {
 };
 
 // Union of all steps
-export type FormStep = MixedStep | TileMultiStep | CourseSelectStep;
+export type FormStep = MixedStep | TileMultiStep | TextStep | CourseSelectStep;
 
 // Full structure
 export type FormSteps = FormStep[];

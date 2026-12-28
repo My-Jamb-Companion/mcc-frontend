@@ -19,6 +19,7 @@ import UpdateUserModal from "./components/UpdateUserModal";
 import DeactivateUserModal from "./components/DeactivateUserModal";
 import ReferralSourceDashboard from "./components/ReferralSourceDashboard";
 import PurposeDashboard from "./components/PurposeDashboard";
+import OnboardingAnswersDashboard from "./components/OnboardingAnswersDashboard";
 import AdminUsersPanel from "@/src/features/admin-access/components/AdminUsersPanel";
 import {useMyAccess} from "@/src/features/admin-access/hooks/useAdminAccess";
 import DeleteUserModal from "./components/DeleteUserModal";
@@ -189,6 +190,7 @@ export default function Users() {
         <div className="flex flex-col gap-6">
           <ReferralSourceDashboard />
           <PurposeDashboard />
+          <OnboardingAnswersDashboard />
         </div>
       ) : (
         <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">

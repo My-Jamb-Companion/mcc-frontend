@@ -2,13 +2,10 @@
 
 import TagBreakdownChart from "./TagBreakdownChart";
 import OtherResponsesList from "./OtherResponsesList";
-import {useReferralSources, useOnboardingOtherResponses} from "../hooks/useUsers";
+import {useReferralSources, useOnboardingAnswers, useOnboardingOtherResponses} from "../hooks/useUsers";
 
-// Matches apps/learner/src/features/onboarding/constants/formSteps.tsx's
-// step2 options exactly -- the raw values stored in
-// users_profile.referral_source -- just with friendlier display labels.
-// "infuencer" is a pre-existing typo in that stored value, not introduced
-// here; fixing the display label doesn't touch the underlying data.
+// Short names for the original choices. Choices the super admin adds are
+// named by the server. "infuencer" is a long-standing typo in the stored value.
 const SOURCE_LABELS: Record<string, string> = {
   tiktok: "TikTok",
   instagram: "Instagram",
@@ -24,13 +21,11 @@ const SOURCE_LABELS: Record<string, string> = {
   other: "Other",
 };
 
-function labelFor(source: string): string {
-  return SOURCE_LABELS[source] ?? source;
-}
-
 export default function ReferralSourceDashboard() {
   const {sources, totalRespondents, totalUsers, isLoading} = useReferralSources();
   const {referral, isLoading: otherLoading} = useOnboardingOtherResponses();
+  const {data: answers} = useOnboardingAnswers();
+  const labelFor = (source: string) => SOURCE_LABELS[source] ?? answers?.labels.referral?.[source] ?? source;
 
   return (
     <div className="flex flex-col gap-6">

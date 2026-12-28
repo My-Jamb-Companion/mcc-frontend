@@ -5,6 +5,7 @@ import {
   deleteUser,
   getDeletionCheck,
   getOnboardingOtherResponses,
+  getOnboardingAnswers,
   getPurposeBreakdown,
   getReferralSourceBreakdown,
   listUsers,
@@ -107,3 +108,6 @@ export const useDeleteUser = () => {
     onSuccess: () => queryClient.invalidateQueries({queryKey: USERS_KEY}),
   });
 };
+
+export const useOnboardingAnswers = () =>
+  useQuery({queryKey: ["admin-users", "onboarding-answers"], queryFn: getOnboardingAnswers});

@@ -10,12 +10,12 @@ import {
 } from "react";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
-import { useOnboarding, OnboardingPayload } from "@mcc/features";
+import { useOnboarding, OnboardingPayload, type OnboardingForm } from "@mcc/features";
 import { useAuthStore } from "@mcc/store";
 import { extractApiError, USER_KEY } from "@mcc/api";
 import { isUnder18 } from "@/src/features/consent/helper/age";
-import { formSteps } from "../constants/formSteps";
-import { FormValues, SelectedOnboardingItem } from "../types/formTypes";
+import { collectAnswers } from "../constants/buildSteps";
+import { FormSteps, FormValues, SelectedOnboardingItem } from "../types/formTypes";
 import { enrollCourse, initializeCoursePayment } from "@/src/features/courses/services/course.service";
 import { registerForProgram } from "@/src/features/exams/services/exam.service";
 
@@ -47,10 +47,13 @@ async function enrollFreeItems(items: SelectedOnboardingItem[]): Promise<boolean
       item.kind === "course" ? enrollCourse(item.id, "free") : registerForProgram(item.id),
     ),
   );
-  return results.some((r) => r.status === "fulfilled");
+  // "Already enrolled" counts: it is what a second try finds after the first stopped part-way.
+  return results.some(
+    (r) => r.status === "fulfilled" || (r.reason as { response?: { status?: number } })?.response?.status === 409,
+  );
 }
 
-export function OnboardingProvider({ children }: { children: ReactNode }) {
+export function OnboardingProvider({ form, steps, children }: { form: OnboardingForm; steps: FormSteps; children: ReactNode }) {
   const [step, setStep] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isError, setIsError] = useState(false);
@@ -66,8 +69,8 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
   const pendingDataRef = useRef<FormValues | null>(null);
 
   const nextStep = useCallback(
-    () => setStep((prev) => Math.min(prev + 1, formSteps.length - 1)),
-    [],
+    () => setStep((prev) => Math.min(prev + 1, steps.length - 1)),
+    [steps.length],
   );
 
   const prevStep = useCallback(() => setStep((prev) => Math.max(prev - 1, 0)), []);
@@ -83,6 +86,7 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
         referral_source_other: data.referral.includes("other") ? data.referralOther : undefined,
         purpose: data.purpose,
         purpose_other: data.purpose.includes("other") ? data.purposeOther : undefined,
+        answers: collectAnswers(form, data),
         // Empty when a parent already recorded it, so the server keeps what it has.
         date_of_birth: data.dateOfBirth || undefined,
         guardian_email: data.dateOfBirth && isUnder18(data.dateOfBirth) ? data.guardianEmail.trim() || undefined : undefined,
@@ -104,7 +108,7 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
         router.push(response.redirect_url);
       }
     },
-    [completeMutation, user, setUser, queryClient, router],
+    [completeMutation, user, setUser, queryClient, router, form],
   );
 
   const handleSubmit = useCallback(
@@ -213,7 +217,7 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
     <OnboardingContext.Provider
       value={{
         step,
-        totalSteps: formSteps.length,
+        totalSteps: steps.length,
         nextStep,
         prevStep,
         handleSubmit,

@@ -44,6 +44,7 @@ export function MixedStepRenderer({step}: {step: MixedStep}) {
                     label={field.question}
                     type="select"
                     options={field.options}
+                    placeholder={field.placeholder}
                     value={value}
                     onChange={(val) => onChange(val)}
                   />

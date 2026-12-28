@@ -189,3 +189,31 @@ export const getDeletionCheck = async (userId: string): Promise<DeletionCheck> =
 export const deleteUser = async (userId: string, confirmEmail: string): Promise<void> => {
   await apiClient.delete(`/admin/users/${userId}`, {data: {confirm_email: confirmEmail}});
 };
+
+export interface LabelledCount {
+  value: string;
+  label: string;
+  count: number;
+}
+
+export interface OnboardingQuestionAnswers {
+  id: string;
+  question: string;
+  type: "text" | "single" | "multi";
+  /** False when it has since been hidden or removed. */
+  on_form: boolean;
+  respondents: number;
+  counts: LabelledCount[];
+  texts: OnboardingOtherResponse[];
+}
+
+export interface OnboardingAnswers {
+  roles: LabelledCount[];
+  /** question id -> value -> the words to show, including choices since removed. */
+  labels: Record<string, Record<string, string>>;
+  questions: OnboardingQuestionAnswers[];
+}
+
+/** Endpoint: GET /admin/users/onboarding-answers */
+export const getOnboardingAnswers = async (): Promise<OnboardingAnswers> =>
+  (await apiClient.get<{data: OnboardingAnswers}>("/admin/users/onboarding-answers")).data.data;

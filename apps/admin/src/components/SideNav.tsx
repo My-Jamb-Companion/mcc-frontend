@@ -106,6 +106,8 @@ const NAV_ENTRIES: NavEntry[] = [
         label: "Prospective Students",
         href: "/dashboard/students/prospective-students",
       },
+      // Here rather than as an icon of its own: the narrow menu is already as tall as a small screen.
+      {key: "onboarding", label: "Onboarding form", href: "/dashboard/onboarding", superOnly: true},
     ],
   },
   {
@@ -425,7 +427,9 @@ export default function SideNav() {
   const {data: access} = useMyAccess();
   // Only what this admin can open. Unknown access (still loading, or the server can't say) shows everything.
   const visibleEntries = NAV_ENTRIES.map((entry) =>
-    entry.children ? {...entry, children: entry.children.filter((c) => canOpen(access, c.href))} : entry,
+    entry.children
+      ? {...entry, children: entry.children.filter((c) => (!c.superOnly || access?.is_super === true) && canOpen(access, c.href))}
+      : entry,
   )
     .filter((entry) => !entry.superOnly || access?.is_super === true)
     .filter((entry) => (entry.children ? entry.children.length > 0 : canOpen(access, entry.href)));
