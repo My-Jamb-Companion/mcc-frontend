@@ -2,7 +2,7 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { RecordingCard, RecordingPermission } from "@mcc/features";
-import { getChildRecordings, reviewChildRecording, setRecordingConsent } from "./recordings.service";
+import { deleteChildRecording, getChildRecordings, reviewChildRecording, setRecordingConsent } from "./recordings.service";
 
 /** A child's voice recording: the parent's switch, then what the child has sent, to hear and praise. */
 export function ChildRecordings({ childId, name }: { childId: string; name: string }) {
@@ -21,6 +21,7 @@ export function ChildRecordings({ childId, name }: { childId: string; name: stri
       <RecordingPermission
         consent={data.consent}
         childName={name}
+        retentionDays={data.retention_days}
         onChange={async (allowed) => {
           await setRecordingConsent(childId, allowed);
           await refresh();
@@ -34,6 +35,14 @@ export function ChildRecordings({ childId, name }: { childId: string; name: stri
             key={recording.recording_id}
             recording={recording}
             onStale={refresh}
+            onDelete={
+              data.consent.needed
+                ? async () => {
+                    await deleteChildRecording(childId, recording.recording_id);
+                    await refresh();
+                  }
+                : undefined
+            }
             onReview={async (review) => {
               await reviewChildRecording(childId, recording.recording_id, review);
               await refresh();

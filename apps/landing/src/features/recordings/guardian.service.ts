@@ -5,6 +5,7 @@ export interface GuardianRecordings {
   /** The child's first name only. */
   child_name: string;
   available: boolean;
+  retention_days: number;
   consent: RecordingConsent;
   recordings: VoiceRecording[];
 }
@@ -44,4 +45,6 @@ export const setGuardianConsent = (token: string, allowed: boolean) =>
   call<RecordingConsent>(`${at(token)}/consent`, "PUT", { allowed });
 export const reviewAsGuardian = (token: string, recordingId: string, review: ReviewInput) =>
   call<VoiceRecording>(`${at(token)}/recordings/${encodeURIComponent(recordingId)}/review`, "PUT", review);
+export const deleteAsGuardian = (token: string, recordingId: string) =>
+  call<{ deleted: boolean }>(`${at(token)}/recordings/${encodeURIComponent(recordingId)}`, "DELETE");
 export const sendNewLink = (token: string) => call<{ sent: boolean }>(`${at(token)}/new-link`, "POST");

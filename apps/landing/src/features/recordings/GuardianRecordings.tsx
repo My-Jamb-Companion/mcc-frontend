@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { RecordingCard, RecordingPermission } from "@mcc/features";
 import { Button } from "@mcc/ui";
 import {
+  deleteAsGuardian,
   getGuardianRecordings,
   GuardianError,
   reviewAsGuardian,
@@ -84,6 +85,7 @@ export function GuardianRecordings() {
           <RecordingPermission
             consent={load.data.consent}
             childName={load.data.child_name}
+            retentionDays={load.data.retention_days}
             onChange={async (allowed) => {
               await setGuardianConsent(token, allowed);
               await refresh();
@@ -97,6 +99,14 @@ export function GuardianRecordings() {
                 key={recording.recording_id}
                 recording={recording}
                 onStale={refresh}
+                onDelete={
+                  load.data.consent.needed
+                    ? async () => {
+                        await deleteAsGuardian(token, recording.recording_id);
+                        await refresh();
+                      }
+                    : undefined
+                }
                 onReview={async (review) => {
                   await reviewAsGuardian(token, recording.recording_id, review);
                   await refresh();

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Button, Icon } from "@mcc/ui";
+import { Button, ConfirmModal, Icon } from "@mcc/ui";
 import type { RecordingReview, ReviewInput, VoiceRecording } from "./types";
 
 const REVIEWER = { parent: "Parent", guardian: "Guardian", teacher: "Teacher" } as const;
@@ -16,16 +16,19 @@ interface Props {
   onReview?: (review: ReviewInput) => Promise<unknown>;
   /** Called when the audio won't load, usually because its signed address has run out. */
   onStale?: () => void;
+  /** Leave out for someone who may not delete it. */
+  onDelete?: () => Promise<unknown>;
 }
 
 /** One recording: the words, the model to compare with, the learner's voice, and a star and comment. */
-export function RecordingCard({ recording, onReview, onStale }: Props) {
+export function RecordingCard({ recording, onReview, onStale, onDelete }: Props) {
   const mine = recording.reviews.find((r) => r.mine);
   const others = recording.reviews.filter((r) => !r.mine);
   const [star, setStar] = useState(mine?.star ?? false);
   const [comment, setComment] = useState(mine?.comment ?? "");
   const [status, setStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [broken, setBroken] = useState<string | null>(null);
+  const [deletion, setDeletion] = useState<"idle" | "deleting" | "error">("idle");
 
   const details = [
     recording.child_name,
@@ -42,6 +45,16 @@ export function RecordingCard({ recording, onReview, onStale }: Props) {
       setStatus("saved");
     } catch {
       setStatus("error");
+    }
+  };
+
+  const remove = async () => {
+    if (!onDelete) return;
+    setDeletion("deleting");
+    try {
+      await onDelete();
+    } catch {
+      setDeletion("error");
     }
   };
 
@@ -119,6 +132,29 @@ export function RecordingCard({ recording, onReview, onStale }: Props) {
             {status === "error" && <span role="alert" className="text-sm text-danger">We couldn&apos;t save that. Please try again.</span>}
           </div>
         </form>
+      )}
+
+      {onDelete && (
+        <div className="mt-3 flex flex-wrap items-center gap-3 border-t border-muted/10 pt-3">
+          <ConfirmModal
+            variant="danger"
+            title="Delete this recording?"
+            message={`“${recording.phrase_text}” will be deleted for good, with its stars and comments. This can't be undone.`}
+            confirmText="Delete"
+            cancelText="Keep it"
+            onConfirm={remove}
+            trigger={
+              <button
+                type="button" disabled={deletion === "deleting"}
+                className="flex items-center gap-1.5 text-sm font-semibold text-danger disabled:opacity-50"
+              >
+                <Icon icon="lucide:trash-2" size={16} />
+                {deletion === "deleting" ? "Deleting…" : "Delete recording"}
+              </button>
+            }
+          />
+          {deletion === "error" && <span role="alert" className="text-sm text-danger">We couldn&apos;t delete that. Please try again.</span>}
+        </div>
       )}
     </article>
   );

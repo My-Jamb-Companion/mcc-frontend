@@ -38,23 +38,56 @@ describe("a recording to review", () => {
   });
 });
 
+describe("deleting a recording", () => {
+  it("is only offered to someone who may", () => {
+    render(<RecordingCard recording={recording()} />);
+    expect(screen.queryByRole("button", {name: "Delete recording"})).toBeNull();
+  });
+
+  it("asks first, and says when it could not be done", async () => {
+    const onDelete = vi.fn().mockRejectedValue(new Error("offline"));
+    render(<RecordingCard recording={recording()} onDelete={onDelete} />);
+
+    fireEvent.click(screen.getByRole("button", {name: "Delete recording"}));
+    expect(onDelete).not.toHaveBeenCalled();
+    expect(screen.getByRole("dialog").textContent).toContain("Ẹ kú àárọ̀");
+    fireEvent.click(screen.getByRole("button", {name: "Delete"}));
+
+    await waitFor(() => expect(onDelete).toHaveBeenCalledTimes(1));
+    expect((await screen.findByRole("alert")).textContent).toContain("couldn't delete");
+  });
+});
+
 describe("the parent's switch", () => {
   it("turns recording on and off", async () => {
     const onChange = vi.fn().mockResolvedValue({});
-    const {rerender} = render(
-      <RecordingPermission consent={{needed: true, allowed: false, decided_at: null}} childName="Ayo" onChange={onChange} />);
+    render(
+      <RecordingPermission consent={{needed: true, allowed: false, decided_at: null}} childName="Ayo" retentionDays={90} onChange={onChange} />);
     expect(screen.getByText("Voice recording is off")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", {name: /turn it on/}));
     await waitFor(() => expect(onChange).toHaveBeenLastCalledWith(true));
 
-    rerender(<RecordingPermission consent={{needed: true, allowed: true, decided_at: null}} childName="Ayo" onChange={onChange} />);
-    fireEvent.click(await screen.findByRole("button", {name: "Turn recording off"}));
-    await waitFor(() => expect(onChange).toHaveBeenLastCalledWith(false));
+  });
+
+  it("warns that turning it off deletes the recordings, and does nothing until that is confirmed", async () => {
+    const onChange = vi.fn().mockResolvedValue({});
+    render(<RecordingPermission consent={{needed: true, allowed: true, decided_at: null}} childName="Ayo" retentionDays={30} onChange={onChange} />);
+    expect(screen.getByText(/deleted automatically after 30 days/)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", {name: "Turn recording off"}));
+    expect(screen.getByRole("dialog").textContent).toContain("will be deleted now. This can't be undone.");
+    fireEvent.click(screen.getByRole("button", {name: "Keep it on"}));
+    expect(onChange).not.toHaveBeenCalled();
+    expect(screen.queryByRole("dialog")).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", {name: "Turn recording off"}));
+    fireEvent.click(screen.getByRole("button", {name: "Delete and turn off"}));
+    await waitFor(() => expect(onChange).toHaveBeenCalledWith(false));
   });
 
   it("is not shown for an adult", () => {
     const {container} = render(
-      <RecordingPermission consent={{needed: false, allowed: false, decided_at: null}} childName="Ada" onChange={vi.fn()} />);
+      <RecordingPermission consent={{needed: false, allowed: false, decided_at: null}} childName="Ada" retentionDays={90} onChange={vi.fn()} />);
     expect(container.innerHTML).toBe("");
   });
 });

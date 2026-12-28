@@ -11,7 +11,7 @@ vi.mock("./recordings.service", () => api);
 
 const PHRASE = "Ẹ kú àárọ̀";
 const state = (over: Partial<MyRecordings> = {}): MyRecordings =>
-  ({available: true, permission: "allowed", is_child: true, recordings: [], ...over});
+  ({available: true, permission: "allowed", is_child: true, retention_days: 90, recordings: [], ...over});
 
 const stopped = vi.fn();
 let supported: string[] = [];

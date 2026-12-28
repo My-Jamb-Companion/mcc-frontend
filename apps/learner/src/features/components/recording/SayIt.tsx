@@ -52,7 +52,7 @@ export function SayIt({phrase, target, mine}: {phrase: string; target: SayItTarg
       {open && (
         <div className="mt-3 space-y-3 border-t border-primary/10 pt-3">
           {mine.permission === "allowed" ? <Recorder phrase={phrase} target={target} /> : <NotYet permission={mine.permission} />}
-          {latest && <Sent recording={latest} />}
+          {latest && <Sent recording={latest} retentionDays={mine.retention_days} />}
           {latest && mine.is_child && mine.permission === "allowed" && <AskParent label="Ask my parent to listen" />}
         </div>
       )}
@@ -162,7 +162,7 @@ function AskParent({label}: {label: string}) {
 }
 
 /** What was last sent for this phrase, with any stars and comments. */
-function Sent({recording}: {recording: VoiceRecording}) {
+function Sent({recording, retentionDays}: {recording: VoiceRecording; retentionDays: number}) {
   return (
     <div className="rounded-xl bg-primary/5 p-3">
       <p className="mb-1 text-xs font-semibold text-muted">What you sent</p>
@@ -180,6 +180,7 @@ function Sent({recording}: {recording: VoiceRecording}) {
           ))}
         </ul>
       )}
+      <p className="mt-2 text-xs text-muted">Recordings are deleted after {retentionDays} days.</p>
     </div>
   );
 }

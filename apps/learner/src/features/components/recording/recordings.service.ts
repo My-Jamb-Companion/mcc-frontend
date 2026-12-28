@@ -8,6 +8,7 @@ export interface MyRecordings {
   available: boolean;
   permission: RecordingPermissionState;
   is_child: boolean;
+  retention_days: number;
   recordings: VoiceRecording[];
 }
 
