@@ -3,7 +3,7 @@
 import {AnimatePresence, BrandLogo, Icon, motion} from "@mcc/ui";
 import Link from "next/link";
 import {usePathname} from "next/navigation";
-import {useEffect, useRef, useState} from "react";
+import {useCallback, useEffect, useRef, useState, type CSSProperties} from "react";
 import {canOpen} from "@/src/features/admin-access/helper/access";
 import {useMyAccess} from "@/src/features/admin-access/hooks/useAdminAccess";
 import {useUnreadMessages} from "@/src/features/Messaging/hooks/useConversations";
@@ -191,53 +191,111 @@ function MessagesBadge({inline = false}: {inline?: boolean}) {
   );
 }
 
+// The narrow menu's list scrolls in a short window, which would cut off anything positioned beside its icons. So the
+// hover labels and flyouts are placed against the window instead.
+
+/**
+ * Where a flyout goes: level with its icon, moved up as far as it must to show all of itself (it scrolls only when
+ * taller than the window). One at the foot of the menu grows upward from its icon.
+ */
+function flyoutPlace(icon: DOMRect, items: number, upward?: boolean): CSSProperties {
+  const left = icon.right + 8;
+  const floor = window.innerHeight - 8;
+  if (upward) {
+    const bottom = Math.max(8, window.innerHeight - icon.bottom);
+    return {left, bottom, maxHeight: floor - bottom};
+  }
+  const height = 48 + items * 40; // its heading and rows
+  const top = Math.max(8, Math.min(icon.top, floor - height));
+  return {left, top, maxHeight: floor - top};
+}
+
+/** An icon's name, shown beside it while the pointer is over it. */
+function useHoverLabel() {
+  const [at, setAt] = useState<CSSProperties | null>(null);
+  return {
+    at,
+    hover: {
+      onMouseEnter: (e: React.MouseEvent<HTMLElement>) => {
+        const icon = e.currentTarget.getBoundingClientRect();
+        setAt({left: icon.right + 8, top: icon.top + icon.height / 2});
+      },
+      onMouseLeave: () => setAt(null),
+    },
+  };
+}
+
+function HoverLabel({at, text}: {at: CSSProperties | null; text: string}) {
+  if (!at) return null;
+  return (
+    <span aria-hidden style={at} className="pointer-events-none fixed z-50 -translate-y-1/2 whitespace-nowrap rounded-md bg-gray-900 px-2 py-1 text-xs font-medium text-white shadow-lg">
+      {text}
+    </span>
+  );
+}
+
 function NavIcon({
   entry,
   isOpen,
   onToggle,
+  onClose,
   pathname,
 }: {
   entry: NavEntry;
   isOpen: boolean;
   onToggle: () => void;
+  onClose: () => void;
   pathname: string | null;
 }) {
   const active = isEntryActive(pathname, entry);
   const buttonRef = useRef<HTMLButtonElement>(null);
-  // Where an upward flyout sits, in viewport coordinates, worked out when it is opened.
-  const [upwardAt, setUpwardAt] = useState<{left: number; bottom: number} | null>(null);
+  // Where the flyout sits, and where its icon was, worked out when it is opened.
+  const [place, setPlace] = useState<CSSProperties>({});
+  const openedAt = useRef(0);
+  const label = useHoverLabel();
 
   function handleClick() {
-    if (entry.flyoutUp && buttonRef.current) {
+    if (buttonRef.current) {
       const rect = buttonRef.current.getBoundingClientRect();
-      // Grow upward from the icon, but never below the bottom of the window: in a short
-      // window the icon itself can sit past the edge, and the menu must still be visible.
-      setUpwardAt({left: rect.right + 8, bottom: Math.max(8, window.innerHeight - rect.bottom)});
+      openedAt.current = rect.top;
+      setPlace(flyoutPlace(rect, entry.children?.length ?? 0, entry.flyoutUp));
     }
     onToggle();
   }
 
+  // A flyout doesn't follow its icon, so it closes once the icon moves away: the list scrolled or the window resized.
+  useEffect(() => {
+    if (!isOpen) return;
+    function closeIfMoved() {
+      const top = buttonRef.current?.getBoundingClientRect().top;
+      if (top !== undefined && Math.abs(top - openedAt.current) > 1) onClose();
+    }
+    window.addEventListener("scroll", closeIfMoved, true);
+    window.addEventListener("resize", onClose);
+    return () => {
+      window.removeEventListener("scroll", closeIfMoved, true);
+      window.removeEventListener("resize", onClose);
+    };
+  }, [isOpen, onClose]);
+
   if (entry.children) {
     return (
-      <div className="group relative">
+      <div className="relative">
         <button
           ref={buttonRef}
           type="button"
           onClick={handleClick}
+          {...label.hover}
           aria-label={entry.label}
           aria-expanded={isOpen}
-          className={`flex justify-center rounded-lg p-2.5 transition-all duration-300 ease-out cursor-pointer w-fit ${
+          className={`flex justify-center rounded-lg p-2.5 [@media(max-height:900px)]:p-2 transition-all duration-300 ease-out cursor-pointer w-fit ${
             isOpen || active ? "bg-white shadow-sm" : ""
           }`}
         >
           <Icon icon={entry.icon} />
         </button>
 
-        {!isOpen && (
-          <span className="pointer-events-none absolute left-full top-1/2 z-40 ml-2 -translate-y-1/2 whitespace-nowrap rounded-md bg-gray-900 px-2 py-1 text-xs font-medium text-white opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100">
-            {entry.label}
-          </span>
-        )}
+        <HoverLabel at={isOpen ? null : label.at} text={entry.label} />
 
         <AnimatePresence>
           {isOpen && (
@@ -246,8 +304,8 @@ function NavIcon({
               animate={{opacity: 1, y: 0}}
               exit={{opacity: 0, y: entry.flyoutUp ? -6 : 6}}
               transition={{duration: 0.15}}
-              style={entry.flyoutUp && upwardAt ? {left: upwardAt.left, bottom: upwardAt.bottom} : undefined}
-              className={`${entry.flyoutUp ? "fixed" : "absolute top-0 left-full ml-2"} z-50 w-48 overflow-hidden rounded-xl border border-muted/20 bg-white py-1 shadow-lg`}
+              style={place}
+              className="fixed z-50 w-48 overflow-y-auto rounded-xl border border-muted/20 bg-white py-1 shadow-lg"
             >
               <p className="px-4 pt-2 pb-1 text-[11px] font-semibold uppercase tracking-wide text-gray-500">
                 {entry.label}
@@ -277,21 +335,20 @@ function NavIcon({
   }
 
   return (
-    <div className="group relative">
+    <div className="relative">
       <Link
         href={entry.href!}
         aria-label={entry.label}
         aria-current={active ? "page" : undefined}
-        className={`flex justify-center rounded-lg p-2.5 transition-all duration-300 ease-out cursor-pointer w-fit ${
+        {...label.hover}
+        className={`flex justify-center rounded-lg p-2.5 [@media(max-height:900px)]:p-2 transition-all duration-300 ease-out cursor-pointer w-fit ${
           active ? "bg-white shadow-sm" : ""
         }`}
       >
         <Icon icon={entry.icon} />
       </Link>
       {entry.key === "messaging" && <MessagesBadge />}
-      <span className="pointer-events-none absolute left-full top-1/2 z-40 ml-2 -translate-y-1/2 whitespace-nowrap rounded-md bg-gray-900 px-2 py-1 text-xs font-medium text-white opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100">
-        {entry.label}
-      </span>
+      <HoverLabel at={label.at} text={entry.label} />
     </div>
   );
 }
@@ -436,6 +493,7 @@ export default function SideNav() {
   // The gear always has the profile; Settings only for admins who can open it.
   const bottomEntry = {...BOTTOM_ENTRY, children: BOTTOM_ENTRY.children!.filter((c) => canOpen(access, c.href))};
   const containerRef = useRef<HTMLDivElement>(null);
+  const closeFlyout = useCallback(() => setOpenKey(null), []);
 
   useEffect(() => {
     if (!openKey) return;
@@ -485,7 +543,7 @@ export default function SideNav() {
     >
       <div
         ref={containerRef}
-        className={`w-full min-w-0 flex flex-col border-r border-muted/20 pb-5 ${expanded ? "px-3" : "items-center px-2"}`}
+        className={`w-full min-w-0 flex flex-col border-r border-muted/20 pb-5 ${expanded ? "px-3" : "items-center px-2 [@media(max-height:900px)]:pb-2"}`}
       >
         {expanded ? (
           <div className="mb-2 flex items-center justify-between gap-2 pt-3 pb-1">
@@ -493,9 +551,9 @@ export default function SideNav() {
             <SidebarToggle expanded onToggle={toggleSidebar} />
           </div>
         ) : (
-          <div className="mb-2 flex w-full flex-col items-center pt-3">
+          <div className="mb-2 flex w-full flex-col items-center pt-3 [@media(max-height:900px)]:mb-1 [@media(max-height:900px)]:pt-2">
             <SidebarToggle expanded={false} onToggle={toggleSidebar} />
-            <div className="py-3">
+            <div className="py-3 [@media(max-height:900px)]:py-1">
               <BrandLogo variant="mark" height={32} alt="SmartLearnersHQ admin" />
             </div>
           </div>
@@ -525,14 +583,10 @@ export default function SideNav() {
             </div>
           </div>
         ) : (
-          <div className="flex flex-col justify-between gap-4 h-full w-full items-center">
-            {/* No overflow/scroll here on purpose -- a tooltip or flyout
-                positioned outside this column (left-full) needs the x-axis to
-                stay visible, and CSS overflow-y-auto would clip that too
-                (setting one axis clips both). All 13 entries comfortably fit
-                without scrolling at any real viewport height. */}
-            {/* Closer together in a shorter window, so the account gear at the foot stays on screen. */}
-            <div className="flex flex-col items-center gap-3 py-1 [@media(max-height:1050px)]:gap-1 [@media(max-height:820px)]:gap-0">
+          <div className="flex min-h-0 flex-1 w-full flex-col items-center justify-between gap-4 [@media(max-height:900px)]:gap-1">
+            {/* Scrolls when the window is too short for every icon; the account gear below stays put. It takes the full
+                width of the column, so the unread badge has room beside its icon. */}
+            <div className="-mx-2 flex min-h-0 flex-col items-center gap-3 self-stretch overflow-y-auto overflow-x-hidden py-1 [scrollbar-width:thin] [@media(max-height:1050px)]:gap-1 [@media(max-height:900px)]:gap-0">
               {visibleEntries.map((entry) => (
                 <NavIcon
                   key={entry.key}
@@ -541,6 +595,7 @@ export default function SideNav() {
                   onToggle={() =>
                     setOpenKey((prev) => (prev === entry.key ? null : entry.key))
                   }
+                  onClose={closeFlyout}
                   pathname={pathname}
                 />
               ))}
@@ -553,6 +608,7 @@ export default function SideNav() {
                 onToggle={() =>
                   setOpenKey((prev) => (prev === bottomEntry.key ? null : bottomEntry.key))
                 }
+                onClose={closeFlyout}
                 pathname={pathname}
               />
             </div>
