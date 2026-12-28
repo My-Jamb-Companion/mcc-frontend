@@ -128,3 +128,74 @@ describe("SideNav: what each admin can open", () => {
     expect(screen.queryByText("QA testers")).toBeNull();
   });
 });
+
+describe("SideNav: the onboarding form", () => {
+  it.each([
+    [true, 1],
+    [false, 0],
+  ])("is listed under Students for a super admin only (super: %s)", (isSuper, shown) => {
+    m.access = {is_super: isSuper, permissions: {students: "manage"}};
+    window.localStorage.setItem(SIDEBAR_STORAGE_KEY, "1");
+    render(<SideNav />);
+    fireEvent.click(screen.getByRole("button", {name: "Students"}));
+    expect(screen.getByRole("link", {name: "Active Students"})).toBeInTheDocument();
+    expect(screen.queryAllByRole("link", {name: "Onboarding form"})).toHaveLength(shown);
+  });
+});
+
+describe("SideNav: the narrow menu in a short window", () => {
+  const icon = (name: string) => screen.getByRole("button", {name});
+  const placeAt = (element: HTMLElement, top: number) =>
+    vi.spyOn(element, "getBoundingClientRect").mockReturnValue({top, bottom: top + 40, right: 50, left: 6, width: 44, height: 40} as DOMRect);
+  const flyout = () => screen.getByRole("link", {name: "Courses"}).parentElement as HTMLElement;
+
+  beforeEach(() => vi.stubGlobal("innerHeight", 600));
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("places a flyout against the window, moved up to show all of it from an icon low down", () => {
+    render(<SideNav />);
+    placeAt(icon("Programs"), 500);
+    fireEvent.click(icon("Programs"));
+
+    expect(flyout().className).toContain("fixed");
+    expect(flyout().style.top).toBe("184px"); // not at the icon's 500: nine rows would run off the window
+    expect(flyout().style.maxHeight).toBe("408px");
+  });
+
+  it("grows the account flyout upward from the foot of the menu", () => {
+    render(<SideNav />);
+    placeAt(icon("Account"), 540);
+    fireEvent.click(icon("Account"));
+
+    const account = screen.getByRole("link", {name: "Settings"}).parentElement as HTMLElement;
+    expect(account.style.bottom).toBe("20px");
+    expect(account.style.maxHeight).toBe("572px");
+  });
+
+  it("closes the flyout when the list scrolls its icon away", async () => {
+    render(<SideNav />);
+    const at = placeAt(icon("Programs"), 100);
+    fireEvent.click(icon("Programs"));
+    fireEvent.scroll(window);
+    expect(icon("Programs")).toHaveAttribute("aria-expanded", "true");
+
+    at.mockReturnValue({top: 40, bottom: 80, right: 50} as DOMRect);
+    fireEvent.scroll(window);
+    fireEvent.scroll(window);
+
+    expect(icon("Programs")).toHaveAttribute("aria-expanded", "false");
+    await waitFor(() => expect(screen.queryByRole("link", {name: "Courses"})).toBeNull());
+  });
+
+  it("shows an icon's name beside it only while the pointer is over it", () => {
+    render(<SideNav />);
+    const link = screen.getByRole("link", {name: "Teachers"});
+    placeAt(link, 200);
+    expect(screen.queryByText("Teachers")).toBeNull();
+
+    fireEvent.mouseEnter(link);
+    expect(screen.getByText("Teachers").style.top).toBe("220px");
+    fireEvent.mouseLeave(link);
+    expect(screen.queryByText("Teachers")).toBeNull();
+  });
+});

@@ -1,5 +1,5 @@
 import { apiClient, ApiSuccessBody } from "@mcc/api";
-import { OnboardingPayload, OnboardingResponseData } from "../types";
+import { LiveOnboardingForm, OnboardingPayload, OnboardingResponseData } from "../types";
 
 export const completeOnboardingApi = async (
   payload: OnboardingPayload
@@ -10,3 +10,6 @@ export const completeOnboardingApi = async (
   );
   return res.data.data;
 };
+
+export const getOnboardingFormApi = async (): Promise<LiveOnboardingForm> =>
+  (await apiClient.get<ApiSuccessBody<LiveOnboardingForm>>("/onboarding/form")).data.data;

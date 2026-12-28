@@ -18,7 +18,8 @@ export function TileMultiRenderer({step}: {step: TileMultiStep}) {
         setValue(step.otherFieldId, "");
       }
     } else {
-      setValue(step.fieldId, [...selected, value]);
+      if (step.single && step.otherFieldId && value !== "other") setValue(step.otherFieldId, "");
+      setValue(step.fieldId, step.single ? [value] : [...selected, value]);
     }
   };
 
@@ -32,6 +33,7 @@ export function TileMultiRenderer({step}: {step: TileMultiStep}) {
             <button
               type="button"
               key={opt.value}
+              aria-pressed={isSelected}
               // onClick={() => isLoading ? undefined : toggleOption(opt.value)}
               onClick={() => toggleOption(opt.value)}
               className={`py-4.5 px-5 border border-hint/40 shadow-md rounded-xl transition flex items-center gap-1 cursor-pointer text-sm hover:bg-gray-100 dark:hover:bg-gray-600 dark:border-hint dark:shadow-md dark:shadow-hint ${

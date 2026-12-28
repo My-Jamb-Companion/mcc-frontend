@@ -1,10 +1,11 @@
 "use client";
 
-import { FormProvider, useForm } from "@mcc/features";
+import { useMemo } from "react";
+import { FormProvider, useForm, useOnboardingForm, type OnboardingForm } from "@mcc/features";
 import { Icon, LoadingCircle } from "@mcc/ui";
-import { formSteps } from "../constants/formSteps";
+import { buildSteps } from "../constants/buildSteps";
 import { extractDefaults } from "../constants/extract";
-import { FormValues } from "../types/formTypes";
+import { FormSteps, FormValues } from "../types/formTypes";
 import {
   OnboardingProvider,
   useOnboardingContext,
@@ -14,7 +15,7 @@ import { StepNavigation } from "./FormStepsNav";
 import ProgressBar from "./progressBar";
 import { PaymentRedirectModal } from "./PaymentRedirectModal";
 
-function OnboardingInner() {
+function OnboardingInner({ steps }: { steps: FormSteps }) {
   const {
     step,
     totalSteps,
@@ -31,7 +32,7 @@ function OnboardingInner() {
   } = useOnboardingContext();
 
   const methods = useForm<FormValues>({
-    defaultValues: extractDefaults(formSteps),
+    defaultValues: extractDefaults(steps),
     mode: "onChange",
   });
 
@@ -57,7 +58,7 @@ function OnboardingInner() {
 
         <FormProvider {...methods}>
           <form onSubmit={methods.handleSubmit(handleSubmit)}>
-            <OnboardingContent step={step} />
+            <OnboardingContent step={step} steps={steps} />
 
             {isError && (
               <p className="text-red-500 text-sm text-center mt-4">
@@ -71,7 +72,7 @@ function OnboardingInner() {
               <StepNavigation
                 step={step}
                 totalSteps={totalSteps}
-                currentStep={formSteps[step]}
+                currentStep={steps[step]}
                 next={nextStep}
                 back={prevStep}
               />
@@ -91,10 +92,31 @@ function OnboardingInner() {
   );
 }
 
-export default function Onboarding() {
+function Questions({ form }: { form: OnboardingForm }) {
+  const steps = useMemo(() => buildSteps(form), [form]);
   return (
-    <OnboardingProvider>
-      <OnboardingInner />
+    <OnboardingProvider form={form} steps={steps}>
+      <OnboardingInner steps={steps} />
     </OnboardingProvider>
   );
+}
+
+export default function Onboarding() {
+  const { data, isError, isFetching, refetch } = useOnboardingForm();
+
+  if (data) return <Questions form={data.form} />;
+  if (isError) {
+    return (
+      <div role="alert" className="flex flex-col items-center gap-3 pt-20 text-center">
+        <p>We couldn&apos;t load the questions. Check your connection and try again.</p>
+        <button
+          type="button" disabled={isFetching} onClick={() => refetch()}
+          className="rounded-full bg-primary px-6 py-2.5 font-medium text-white disabled:opacity-60"
+        >
+          Try again
+        </button>
+      </div>
+    );
+  }
+  return <LoadingCircle className="mx-auto mt-20" />;
 }

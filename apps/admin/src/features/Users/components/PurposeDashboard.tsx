@@ -2,10 +2,9 @@
 
 import TagBreakdownChart from "./TagBreakdownChart";
 import OtherResponsesList from "./OtherResponsesList";
-import {usePurposeBreakdown, useOnboardingOtherResponses} from "../hooks/useUsers";
+import {usePurposeBreakdown, useOnboardingAnswers, useOnboardingOtherResponses} from "../hooks/useUsers";
 
-// Matches apps/learner/src/features/onboarding/constants/formSteps.tsx's
-// step3 options exactly -- the raw values stored in users_profile.purpose.
+// Short names for the original choices. Choices the super admin adds are named by the server.
 const PURPOSE_LABELS: Record<string, string> = {
   brainy: "Study with Brainy",
   skill: "Learn a skill",
@@ -13,13 +12,11 @@ const PURPOSE_LABELS: Record<string, string> = {
   other: "Other",
 };
 
-function labelFor(purpose: string): string {
-  return PURPOSE_LABELS[purpose] ?? purpose;
-}
-
 export default function PurposeDashboard() {
   const {purposes, totalRespondents, totalUsers, isLoading} = usePurposeBreakdown();
   const {purpose, isLoading: otherLoading} = useOnboardingOtherResponses();
+  const {data: answers} = useOnboardingAnswers();
+  const labelFor = (value: string) => PURPOSE_LABELS[value] ?? answers?.labels.purpose?.[value] ?? value;
 
   return (
     <div className="flex flex-col gap-6">
