@@ -4,10 +4,9 @@ import {useRef, useState} from "react";
 import {useQuery, useQueryClient} from "@tanstack/react-query";
 import {Icon} from "@mcc/ui";
 import {loadAudio} from "../helper/loadAudio";
+import {audioKey} from "../hooks/useAudioLibrary";
 import type {ApiAudioFile} from "../services/audio.service";
 import AudioPickerModal from "./AudioPickerModal";
-
-const key = (id: string) => ["admin-audio", "one", id];
 
 /** The recording attached to one thing (a question, an option, a phrase): add, listen, change or remove it. */
 export default function AudioAttach({
@@ -39,7 +38,7 @@ function Picking({onClose, onPick}: {onClose: () => void; onPick: (id: string) =
     <AudioPickerModal
       open onClose={onClose}
       onPick={(file: ApiAudioFile) => {
-        queryClient.setQueryData(key(file.audio_id), file);
+        queryClient.setQueryData(audioKey(file.audio_id), file);
         onPick(file.audio_id);
       }}
     />
@@ -47,7 +46,7 @@ function Picking({onClose, onPick}: {onClose: () => void; onPick: (id: string) =
 }
 
 function Attached({id, label, onChange, onRemove}: {id: string; label: string; onChange: () => void; onRemove: () => void}) {
-  const {data: file, isLoading} = useQuery({queryKey: key(id), queryFn: () => loadAudio(id), staleTime: 60_000});
+  const {data: file, isLoading} = useQuery({queryKey: audioKey(id), queryFn: () => loadAudio(id), staleTime: 60_000});
   const player = useRef<HTMLAudioElement>(null);
   const missing = !isLoading && !file;
 

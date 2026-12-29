@@ -1,6 +1,6 @@
 "use client";
 
-/** The microphone: ask for it, record up to 30 seconds, and hand back the clip to play or send. */
+/** The microphone: ask for it, record a short clip, and hand it back to play or send. */
 import {useCallback, useEffect, useRef, useState} from "react";
 
 export const MAX_SECONDS = 30;
@@ -26,13 +26,14 @@ const failureOf = (error: unknown) => {
   return "other";
 };
 
-export function useRecorder() {
+export function useRecorder(maxSeconds: number = MAX_SECONDS) {
   const [state, setState] = useState<RecorderState>({phase: "idle"});
   const recorder = useRef<MediaRecorder | null>(null);
   const stream = useRef<MediaStream | null>(null);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
   const clip = useRef<string | null>(null);
-  const alive = useRef(true);
+  // Moves on with every start and on leaving, so a microphone that is granted late is let go, not left open.
+  const session = useRef(0);
 
   /** Lets go of the microphone, so the phone's recording light goes out. */
   const release = useCallback(() => {
@@ -48,9 +49,8 @@ export function useRecorder() {
   }, []);
 
   useEffect(() => {
-    alive.current = true;
     return () => {
-      alive.current = false;
+      session.current += 1;
       if (recorder.current && recorder.current.state !== "inactive") {
         recorder.current.onstop = null;
         recorder.current.stop();
@@ -69,11 +69,12 @@ export function useRecorder() {
       setState({phase: "failed", reason: "unsupported"});
       return;
     }
+    const mine = ++session.current;
     forget();
     setState({phase: "asking"});
     try {
       const media = await navigator.mediaDevices.getUserMedia({audio: true});
-      if (!alive.current) {
+      if (mine !== session.current) {
         media.getTracks().forEach((track) => track.stop());
         return;
       }
@@ -93,21 +94,22 @@ export function useRecorder() {
           return;
         }
         clip.current = URL.createObjectURL(blob);
-        setState({phase: "recorded", blob, url: clip.current, durationMs: Math.min(Date.now() - startedAt, MAX_SECONDS * 1000)});
+        setState({phase: "recorded", blob, url: clip.current, durationMs: Math.min(Date.now() - startedAt, maxSeconds * 1000)});
       };
       recorder.current = next;
       next.start();
       setState({phase: "recording", seconds: 0});
       timer.current = setInterval(() => {
         const seconds = Math.floor((Date.now() - startedAt) / 1000);
-        if (seconds >= MAX_SECONDS) stop();
+        if (seconds >= maxSeconds) stop();
         else setState({phase: "recording", seconds});
       }, 250);
     } catch (error) {
+      if (mine !== session.current) return;
       release();
-      if (alive.current) setState({phase: "failed", reason: failureOf(error)});
+      setState({phase: "failed", reason: failureOf(error)});
     }
-  }, [forget, release, stop]);
+  }, [forget, release, stop, maxSeconds]);
 
   const reset = useCallback(() => {
     forget();

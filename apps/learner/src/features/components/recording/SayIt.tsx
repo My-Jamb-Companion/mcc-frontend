@@ -3,10 +3,9 @@
 import {useState} from "react";
 import {useMutation, useQueryClient} from "@tanstack/react-query";
 import {extractApiError} from "@mcc/api";
-import {reviewerLabel, type VoiceRecording} from "@mcc/features";
+import {MAX_SECONDS, reviewerLabel, useRecorder, type VoiceRecording} from "@mcc/features";
 import {Icon} from "@mcc/ui";
 import {askParentAboutRecording, sendRecording, type MyRecordings} from "./recordings.service";
-import {MAX_SECONDS, useRecorder} from "./useRecorder";
 
 export interface SayItTarget {
   purpose: "course" | "exam";
