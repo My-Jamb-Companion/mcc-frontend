@@ -3,7 +3,7 @@ import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
 import {act, cleanup, fireEvent, render, screen, waitFor} from "@testing-library/react";
 import {QueryClient, QueryClientProvider} from "@tanstack/react-query";
 import PhraseList from "../audio/PhraseList";
-import {MAX_SECONDS} from "./useRecorder";
+import {MAX_SECONDS} from "@mcc/features";
 import type {MyRecordings} from "./recordings.service";
 
 const api = vi.hoisted(() => ({getMyRecordings: vi.fn(), sendRecording: vi.fn(), askParentAboutRecording: vi.fn()}));

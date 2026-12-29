@@ -3,6 +3,8 @@ import {listAudio} from "../services/audio.service";
 
 export const AUDIO_KEY = ["admin-audio"];
 export const PAGE_SIZE = 50;
+/** One recording by its id, as an attached sound looks it up. */
+export const audioKey = (id: string) => [...AUDIO_KEY, "one", id];
 
 export const useAudioList = (search: string, page: number) =>
   useQuery({

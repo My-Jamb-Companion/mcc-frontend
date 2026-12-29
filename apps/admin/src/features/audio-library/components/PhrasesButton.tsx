@@ -4,6 +4,7 @@ import {useState} from "react";
 import {Button, Icon, Modal} from "@mcc/ui";
 import {uid, type Phrase} from "@/src/features/question-editor/types";
 import AudioAttach from "./AudioAttach";
+import AudioRecorder from "./AudioRecorder";
 
 const blank = (): Phrase => ({id: uid(), text: ""});
 
@@ -13,6 +14,10 @@ export default function PhrasesButton({
 }: {lessonTitle: string; phrases: Phrase[] | undefined; onChange: (phrases: Phrase[]) => void}) {
   const [draft, setDraft] = useState<Phrase[] | null>(null);
   const count = phrases?.length ?? 0;
+  // The phrase being recorded. One at a time, so starting another can't throw away an unsaved clip.
+  const [recording, setRecording] = useState<string | null>(null);
+
+  const close = () => { setDraft(null); setRecording(null); };
 
   const patch = (id: string, change: Partial<Phrase>) => setDraft((rows) => rows!.map((r) => (r.id === id ? {...r, ...change} : r)));
 
@@ -28,7 +33,7 @@ export default function PhrasesButton({
         {count ? `${count} ${count === 1 ? "phrase" : "phrases"}` : "Phrases"}
       </button>
 
-      <Modal open={!!draft} onClose={() => setDraft(null)} maxWidth="max-w-2xl" x>
+      <Modal open={!!draft} onClose={close} maxWidth="max-w-2xl" x>
         {draft && (
           <div className="space-y-4">
             <div>
@@ -51,14 +56,36 @@ export default function PhrasesButton({
                     />
                   </div>
                   <div className="flex items-center justify-between gap-2">
-                    <AudioAttach value={phrase.audioId} label={`phrase ${i + 1}`} onChange={(audioId) => patch(phrase.id, {audioId})} />
+                    <div className="flex min-w-0 flex-wrap items-center gap-2">
+                      <AudioAttach value={phrase.audioId} label={`phrase ${i + 1}`} onChange={(audioId) => patch(phrase.id, {audioId})} />
+                      {recording !== phrase.id && (
+                        <button
+                          type="button" disabled={!!recording} aria-label={`Record audio for phrase ${i + 1}`} onClick={() => setRecording(phrase.id)}
+                          className="inline-flex w-fit items-center gap-1.5 rounded-full border border-dashed border-muted/40 px-2.5 py-1 text-xs font-medium text-gray-500 hover:border-violet-400 hover:text-violet-600 disabled:opacity-40"
+                        >
+                          <Icon icon="lucide:mic" size={13} />
+                          Record
+                        </button>
+                      )}
+                    </div>
                     <button
                       type="button" aria-label={`Remove phrase ${i + 1}`} className="text-gray-500 hover:text-red-600"
-                      onClick={() => setDraft(draft.filter((r) => r.id !== phrase.id))}
+                      onClick={() => {
+                        setDraft(draft.filter((r) => r.id !== phrase.id));
+                        if (recording === phrase.id) setRecording(null);
+                      }}
                     >
                       <Icon icon="lucide:trash-2" size={16} />
                     </button>
                   </div>
+                  {recording === phrase.id && (
+                    <AudioRecorder
+                      lessonTitle={lessonTitle} position={i + 1}
+                      otherAudioIds={draft.flatMap((p) => (p.id !== phrase.id && p.audioId ? [p.audioId] : []))}
+                      onSaved={(file) => { patch(phrase.id, {audioId: file.audio_id}); setRecording(null); }}
+                      onClose={() => setRecording(null)}
+                    />
+                  )}
                 </li>
               ))}
             </ul>
@@ -66,12 +93,14 @@ export default function PhrasesButton({
               Add phrase
             </Button>
             <div className="flex justify-end gap-2">
-              <Button width="fit" variant="ghost" onClick={() => setDraft(null)}>Cancel</Button>
-              <Button width="fit" onClick={() => { onChange(draft.filter((p) => p.text.trim())); setDraft(null); }}>
+              <Button width="fit" variant="ghost" onClick={close}>Cancel</Button>
+              <Button width="fit" disabled={!!recording} onClick={() => { onChange(draft.filter((p) => p.text.trim())); close(); }}>
                 Keep phrases
               </Button>
             </div>
-            <p className="text-xs text-muted">They are saved when you save the content.</p>
+            <p className="text-xs text-muted">
+              {recording ? "Save or discard the recording before keeping the phrases." : "They are saved when you save the content."}
+            </p>
           </div>
         )}
       </Modal>
